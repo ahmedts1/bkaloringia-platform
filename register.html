@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>إنشاء حساب - منصة البكالورينجية</title>
+
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="assets/css/style.css" />
+
+  <!-- Page CSS -->
+  <link rel="stylesheet" href="assets/css/auth.css" />
+
+  <!-- Icons -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
+</head>
+
+<body>
+
+  <header class="site-header">
+    <div class="container header-content">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">ب</span>
+        <span>منصة البكالورينجية</span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="index.html#stages">المراحل</a>
+        <a href="index.html#featuredCourses">الكورسات</a>
+        <a href="index.html#features">المميزات</a>
+        <a href="index.html#contact">تواصل معنا</a>
+      </nav>
+
+      <div class="auth-actions">
+        <a href="login.html" class="login-link">تسجيل دخول</a>
+        <a href="register.html" class="primary-btn small-btn">إنشاء حساب</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="auth-section">
+      <div class="container auth-container">
+
+        <div class="auth-info-card">
+          <span class="eyebrow">ابدأ رحلتك</span>
+
+          <h1>أنشئ حسابك على منصة البكالورينجية</h1>
+
+          <p>
+            سجل بياناتك مرة واحدة، وبعدها تقدر تتابع كورساتك واشتراكاتك وتقدمك داخل المنصة.
+          </p>
+
+          <div class="auth-benefits">
+            <div class="auth-benefit">
+              <i class="fa-solid fa-user-graduate"></i>
+              <span>حساب طالب خاص بك</span>
+            </div>
+
+            <div class="auth-benefit">
+              <i class="fa-solid fa-layer-group"></i>
+              <span>اختيار المرحلة والمسار</span>
+            </div>
+
+            <div class="auth-benefit">
+              <i class="fa-solid fa-book-open"></i>
+              <span>متابعة الكورسات لاحقًا</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-form-card">
+          <div class="form-header">
+            <h2>إنشاء حساب جديد</h2>
+            <p>اكتب بياناتك بشكل صحيح حتى يتم تفعيل الكورسات بسهولة.</p>
+          </div>
+
+          <form id="registerForm">
+
+            <div class="form-grid">
+
+              <div class="form-group">
+                <label for="fullName">اسم الطالب</label>
+                <input
+                  type="text"
+                  id="fullName"
+                  placeholder="مثال: أحمد محمد"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="phone">رقم هاتف الطالب</label>
+                <input
+                  type="tel"
+                  id="phone"
+                  placeholder="مثال: 01000000000"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="governorate">المحافظة</label>
+                <select id="governorate" required>
+                  <option value="">اختر المحافظة</option>
+                  <option value="القاهرة">القاهرة</option>
+                  <option value="الجيزة">الجيزة</option>
+                  <option value="الإسكندرية">الإسكندرية</option>
+                  <option value="الدقهلية">الدقهلية</option>
+                  <option value="البحر الأحمر">البحر الأحمر</option>
+                  <option value="البحيرة">البحيرة</option>
+                  <option value="الفيوم">الفيوم</option>
+                  <option value="الغربية">الغربية</option>
+                  <option value="الإسماعيلية">الإسماعيلية</option>
+                  <option value="المنوفية">المنوفية</option>
+                  <option value="المنيا">المنيا</option>
+                  <option value="القليوبية">القليوبية</option>
+                  <option value="الوادي الجديد">الوادي الجديد</option>
+                  <option value="السويس">السويس</option>
+                  <option value="أسوان">أسوان</option>
+                  <option value="أسيوط">أسيوط</option>
+                  <option value="بني سويف">بني سويف</option>
+                  <option value="بورسعيد">بورسعيد</option>
+                  <option value="دمياط">دمياط</option>
+                  <option value="الشرقية">الشرقية</option>
+                  <option value="جنوب سيناء">جنوب سيناء</option>
+                  <option value="كفر الشيخ">كفر الشيخ</option>
+                  <option value="مطروح">مطروح</option>
+                  <option value="الأقصر">الأقصر</option>
+                  <option value="قنا">قنا</option>
+                  <option value="شمال سيناء">شمال سيناء</option>
+                  <option value="سوهاج">سوهاج</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="stageSelect">المرحلة</label>
+                <select id="stageSelect" required>
+                  <option value="">جاري تحميل المراحل...</option>
+                </select>
+              </div>
+
+              <div class="form-group hidden" id="trackGroup">
+                <label for="trackSelect">المسار</label>
+                <select id="trackSelect">
+                  <option value="">اختر المسار</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="parentName">اسم ولي الأمر</label>
+                <input
+                  type="text"
+                  id="parentName"
+                  placeholder="مثال: محمد أحمد"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="parentPhone">رقم ولي الأمر</label>
+                <input
+                  type="tel"
+                  id="parentPhone"
+                  placeholder="مثال: 01000000000"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="email">البريد الإلكتروني</label>
+                <input
+                  type="email"
+                  id="email"
+                  placeholder="example@email.com"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="password">كلمة المرور</label>
+                <input
+                  type="password"
+                  id="password"
+                  placeholder="اكتب كلمة مرور قوية"
+                  minlength="6"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="confirmPassword">تأكيد كلمة المرور</label>
+                <input
+                  type="password"
+                  id="confirmPassword"
+                  placeholder="أعد كتابة كلمة المرور"
+                  minlength="6"
+                  required
+                />
+              </div>
+
+            </div>
+
+            <div class="form-message hidden" id="formMessage"></div>
+
+            <button type="submit" class="primary-btn auth-submit-btn" id="registerBtn">
+              <span>إنشاء الحساب</span>
+              <i class="fa-solid fa-arrow-left"></i>
+            </button>
+
+          </form>
+
+          <div class="auth-switch">
+            <p>
+              لديك حساب بالفعل؟
+              <a href="login.html">سجل دخول الآن</a>
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>© جميع الحقوق محفوظة - منصة البكالورينجية</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/auth-ui.js"></script>
+  <script src="assets/js/register.js"></script>
+</body>
+</html>

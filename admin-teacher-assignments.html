@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>ربط المدرسين بالمراحل - منصة البكالورينجية</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/admin-teacher-assignments.css" />
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
+</head>
+
+<body>
+
+  <header class="site-header">
+    <div class="container header-content">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">ب</span>
+        <span>منصة البكالورينجية</span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="admin-dashboard.html">لوحة الأدمن</a>
+        <a href="admin-stages.html">المراحل والمسارات</a>
+        <a href="admin-teacher-subjects.html">مواد المدرسين</a>
+        <a href="#assignmentPanel">إضافة ربط</a>
+        <a href="#assignmentsListPanel">قائمة الربط</a>
+        <a href="index.html">عرض الموقع</a>
+      </nav>
+
+      <div class="auth-actions">
+        <button class="admin-logout-btn" id="logoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          خروج
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Loading -->
+    <section class="admin-assignments-loading" id="pageLoading">
+      <div class="container">
+        <div class="admin-message-card">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <p>جاري تحميل ربط المدرسين بالمراحل والمسارات...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Error -->
+    <section class="admin-assignments-error hidden" id="pageError">
+      <div class="container">
+        <div class="admin-message-card">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <h1>حدث خطأ</h1>
+          <p id="errorMessage">لم نتمكن من تحميل الصفحة.</p>
+
+          <a href="login.html" class="primary-btn">
+            تسجيل الدخول
+            <i class="fa-solid fa-arrow-left"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Page -->
+    <section class="admin-assignments-section hidden" id="pageContent">
+      <div class="container">
+
+        <div class="admin-assignments-hero">
+          <div>
+            <span class="eyebrow">إدارة ظهور المدرسين</span>
+
+            <h1>ربط المدرسين بالمراحل والمسارات</h1>
+
+            <p>
+              من هنا تحدد كل مدرس يظهر في أي مرحلة أو مسار. لو المدرس غير مربوط بمرحلة، لن يظهر في الصفحة الرئيسية.
+            </p>
+          </div>
+
+          <div class="hero-mini-card">
+            <i class="fa-solid fa-link"></i>
+            <span>عدد روابط المدرسين</span>
+            <strong id="assignmentsCount">0</strong>
+          </div>
+        </div>
+
+        <div class="admin-assignments-grid">
+
+          <!-- Add / Edit Assignment -->
+          <div class="admin-panel" id="assignmentPanel">
+            <div class="panel-header">
+              <div>
+                <span>الربط</span>
+                <h2>ربط مدرس بمرحلة أو مسار</h2>
+              </div>
+
+              <i class="fa-solid fa-user-plus"></i>
+            </div>
+
+            <form class="admin-form" id="assignmentForm">
+              <input type="hidden" id="assignmentIdInput">
+
+              <div class="form-group">
+                <label for="teacherSelect">اختر المدرس</label>
+                <select id="teacherSelect" required>
+                  <option value="">جاري تحميل المدرسين...</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="stageSelect">اختر المرحلة</label>
+                <select id="stageSelect" required>
+                  <option value="">جاري تحميل المراحل...</option>
+                </select>
+              </div>
+
+              <div class="form-group hidden" id="trackGroup">
+                <label for="trackSelect">اختر المسار</label>
+                <select id="trackSelect">
+                  <option value="">اختر المسار</option>
+                </select>
+                <small>
+                  المسار يظهر فقط لو المرحلة المختارة لها مسارات، مثل تانية بكالوريا.
+                </small>
+              </div>
+
+              <div class="form-message hidden" id="assignmentFormMessage"></div>
+
+              <div class="form-actions">
+                <button type="submit" class="primary-btn admin-submit-btn" id="saveAssignmentBtn">
+                  <span>حفظ الربط</span>
+                  <i class="fa-solid fa-floppy-disk"></i>
+                </button>
+
+                <button type="button" class="secondary-btn admin-submit-btn" id="resetAssignmentBtn">
+                  إلغاء التعديل
+                </button>
+              </div>
+            </form>
+
+            <div class="hint-box">
+              <i class="fa-solid fa-circle-info"></i>
+              <p>
+                لو اخترت مرحلة بدون مسار، المدرس سيظهر عند اختيار المرحلة مباشرة.  
+                لو اخترت مرحلة لها مسارات، اختار المسار حتى يظهر المدرس داخل هذا المسار.
+              </p>
+            </div>
+          </div>
+
+          <!-- Assignments List -->
+          <div class="admin-panel large-panel" id="assignmentsListPanel">
+            <div class="panel-header">
+              <div>
+                <span>القائمة</span>
+                <h2>روابط المدرسين الحالية</h2>
+              </div>
+
+              <i class="fa-solid fa-list-check"></i>
+            </div>
+
+            <div class="filter-grid">
+              <div class="filter-box">
+                <label for="filterTeacherSelect">فلترة حسب المدرس</label>
+                <select id="filterTeacherSelect">
+                  <option value="">كل المدرسين</option>
+                </select>
+              </div>
+
+              <div class="filter-box">
+                <label for="filterStageSelect">فلترة حسب المرحلة</label>
+                <select id="filterStageSelect">
+                  <option value="">كل المراحل</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="admin-list" id="assignmentsList">
+              <p class="loading-text">جاري تحميل روابط المدرسين...</p>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>© جميع الحقوق محفوظة - منصة البكالورينجية</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/auth-ui.js"></script>
+  <script src="assets/js/admin-teacher-assignments.js"></script>
+</body>
+</html>

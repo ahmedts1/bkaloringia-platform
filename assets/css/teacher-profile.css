@@ -1,0 +1,326 @@
+/* ================= Teacher Profile Page ================= */
+
+.teacher-loading-section,
+.teacher-error-section {
+  min-height: 62vh;
+  display: flex;
+  align-items: center;
+  padding: 70px 0;
+}
+
+.teacher-loading-card,
+.teacher-error-card {
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 42px;
+  border-radius: 34px;
+  background:
+    radial-gradient(circle at top right, rgba(33, 167, 223, 0.13), transparent 38%),
+    #ffffff;
+  border: 1px solid rgba(217, 237, 249, 0.95);
+  box-shadow: var(--shadow-md);
+}
+
+.teacher-loading-card i,
+.teacher-error-card i {
+  width: 70px;
+  height: 70px;
+  border-radius: 24px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 18px;
+  background: linear-gradient(135deg, var(--blue), var(--sky));
+  color: white;
+  font-size: 28px;
+  box-shadow: 0 16px 35px rgba(33, 167, 223, 0.25);
+}
+
+.teacher-loading-card p,
+.teacher-error-card p {
+  margin: 0 0 24px;
+  color: var(--muted);
+  font-weight: 700;
+  line-height: 1.9;
+}
+
+.teacher-error-card h1 {
+  margin: 0 0 12px;
+  color: var(--blue-dark);
+  font-size: 34px;
+}
+
+/* Hero */
+
+.teacher-profile-hero {
+  padding: 54px 0 40px;
+}
+
+.back-row {
+  margin-bottom: 18px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--blue);
+  font-weight: 900;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(217, 237, 249, 0.95);
+  padding: 10px 15px;
+  border-radius: 15px;
+  box-shadow: var(--shadow-sm);
+  transition: 0.22s ease;
+}
+
+.back-link:hover {
+  transform: translateY(-3px);
+  color: var(--blue-dark);
+  border-color: rgba(33, 167, 223, 0.45);
+}
+
+.teacher-profile-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 330px 1fr;
+  gap: 34px;
+  align-items: center;
+  overflow: hidden;
+  padding: 34px;
+  border-radius: 38px;
+  background:
+    radial-gradient(circle at top left, rgba(33, 167, 223, 0.18), transparent 35%),
+    radial-gradient(circle at bottom right, rgba(23, 105, 170, 0.12), transparent 32%),
+    linear-gradient(135deg, #ffffff, #f4fbff);
+  border: 1px solid rgba(217, 237, 249, 0.95);
+  box-shadow: var(--shadow-lg);
+}
+
+.teacher-profile-card::before {
+  content: "";
+  position: absolute;
+  top: -90px;
+  left: -90px;
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  background: rgba(33, 167, 223, 0.09);
+}
+
+.teacher-profile-card::after {
+  content: "";
+  position: absolute;
+  right: -70px;
+  bottom: -70px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: rgba(23, 105, 170, 0.07);
+}
+
+.teacher-profile-image,
+.teacher-profile-info {
+  position: relative;
+  z-index: 1;
+}
+
+.teacher-profile-image {
+  background: rgba(255, 255, 255, 0.86);
+  padding: 16px;
+  border-radius: 34px;
+  border: 1px solid rgba(217, 237, 249, 0.95);
+  box-shadow: var(--shadow-md);
+}
+
+.teacher-profile-image img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 26px;
+}
+
+.teacher-profile-info h1 {
+  margin: 0 0 16px;
+  color: var(--blue-dark);
+  font-size: clamp(36px, 5vw, 64px);
+  line-height: 1.2;
+  letter-spacing: -1.5px;
+}
+
+.teacher-subjects-list {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.subject-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  color: var(--blue);
+  background: var(--sky-soft);
+  border: 1px solid rgba(33, 167, 223, 0.18);
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.subject-chip::before {
+  content: "\f02d";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  font-size: 12px;
+}
+
+.teacher-profile-note {
+  max-width: 670px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 2;
+  font-weight: 600;
+}
+
+.teacher-profile-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+}
+
+/* Courses Section */
+
+.teacher-courses-section {
+  background:
+    linear-gradient(180deg, rgba(232, 248, 255, 0.72), rgba(246, 251, 255, 0.95));
+  scroll-margin-top: 94px;
+}
+
+.teacher-course-card {
+  cursor: default;
+}
+
+.course-thumb-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.course-price-badge {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: white;
+  background: linear-gradient(135deg, var(--blue), var(--sky));
+  font-weight: 900;
+  box-shadow: 0 12px 28px rgba(23, 105, 170, 0.25);
+}
+
+.course-tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.course-tags span {
+  display: inline-flex;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--sky-soft);
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.teacher-course-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(217, 237, 249, 0.9);
+}
+
+.course-details-btn,
+.course-whatsapp-btn {
+  width: 100%;
+  padding-inline: 12px;
+  font-size: 14px;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .teacher-profile-card {
+    grid-template-columns: 1fr;
+  }
+
+  .teacher-profile-image {
+    max-width: 360px;
+    margin: 0 auto;
+  }
+
+  .teacher-profile-info {
+    text-align: center;
+  }
+
+  .teacher-profile-info .eyebrow,
+  .teacher-subjects-list,
+  .teacher-profile-actions {
+    justify-content: center;
+  }
+
+  .teacher-profile-note {
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .teacher-profile-hero {
+    padding-top: 34px;
+  }
+
+  .teacher-profile-card {
+    padding: 22px;
+    border-radius: 28px;
+  }
+
+  .teacher-profile-image {
+    padding: 12px;
+    border-radius: 26px;
+  }
+
+  .teacher-profile-image img {
+    border-radius: 20px;
+  }
+
+  .teacher-profile-actions {
+    flex-direction: column;
+  }
+
+  .teacher-profile-actions .primary-btn,
+  .teacher-profile-actions .secondary-btn {
+    width: 100%;
+  }
+
+  .teacher-course-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .teacher-loading-card,
+  .teacher-error-card {
+    padding: 28px;
+    border-radius: 26px;
+  }
+}

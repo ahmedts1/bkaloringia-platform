@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>إدارة الطلاب - منصة البكالورينجية</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/admin-students.css" />
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
+</head>
+
+<body>
+
+  <header class="site-header">
+    <div class="container header-content">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">ب</span>
+        <span>منصة البكالورينجية</span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="admin-dashboard.html">لوحة الأدمن</a>
+        <a href="admin-teachers.html">إدارة المدرسين</a>
+        <a href="admin-courses.html">إدارة الكورسات</a>
+        <a href="admin-students.html">إدارة الطلاب</a>
+        <a href="admin-stages.html">المراحل والمسارات</a>
+        <a href="admin-teacher-subjects.html">مواد المدرسين</a>
+        <a href="admin-teacher-assignments.html">ربط المدرسين</a>
+      </nav>
+
+      <div class="auth-actions">
+        <button class="admin-logout-btn" id="logoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          خروج
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="admin-students-loading" id="pageLoading">
+      <div class="container">
+        <div class="message-card">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <p>جاري تحميل إدارة الطلاب...</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-students-error hidden" id="pageError">
+      <div class="container">
+        <div class="message-card">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <h1>حدث خطأ</h1>
+          <p id="errorMessage">لم نتمكن من تحميل الصفحة.</p>
+          <a href="login.html" class="primary-btn">تسجيل الدخول</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-students-section hidden" id="pageContent">
+      <div class="container">
+
+        <div class="admin-students-hero">
+          <div>
+            <span class="eyebrow">إدارة الطلاب</span>
+            <h1>الطلاب والاشتراكات</h1>
+            <p>
+              من هنا تقدر تعدل بيانات الطالب، وتفعل أو تلغي كورسات، وتسجل المدفوعات يدويًا.
+            </p>
+          </div>
+
+          <div class="hero-mini-card">
+            <i class="fa-solid fa-user-graduate"></i>
+            <span>عدد الطلاب</span>
+            <strong id="studentsCount">0</strong>
+          </div>
+        </div>
+
+        <div class="admin-students-grid">
+
+          <div class="admin-panel">
+            <div class="panel-header">
+              <div>
+                <span>بحث</span>
+                <h2>قائمة الطلاب</h2>
+              </div>
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+
+            <div class="filters-row">
+              <div class="form-group">
+                <label for="studentSearchInput">بحث باسم الطالب أو الهاتف</label>
+                <input type="text" id="studentSearchInput" placeholder="اكتب اسم أو رقم">
+              </div>
+
+              <div class="form-group">
+                <label for="filterStageSelect">فلترة بالمرحلة</label>
+                <select id="filterStageSelect">
+                  <option value="">كل المراحل</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="admin-list" id="studentsList">
+              <p class="loading-text">جاري تحميل الطلاب...</p>
+            </div>
+          </div>
+
+          <div class="admin-panel" id="studentDetailsPanel">
+            <div class="panel-header">
+              <div>
+                <span>بيانات الطالب</span>
+                <h2 id="selectedStudentTitle">اختر طالبًا</h2>
+              </div>
+              <i class="fa-solid fa-id-card"></i>
+            </div>
+
+            <div class="empty-box" id="noStudentSelectedBox">
+              <i class="fa-solid fa-user-check"></i>
+              <h3>لم يتم اختيار طالب</h3>
+              <p>اختر طالبًا من القائمة لتعديل بياناته أو إدارة كورساته.</p>
+            </div>
+
+            <div class="student-admin-content hidden" id="studentAdminContent">
+
+              <form class="admin-form" id="studentForm">
+                <input type="hidden" id="studentIdInput">
+
+                <div class="form-group">
+                  <label for="studentNameInput">اسم الطالب</label>
+                  <input type="text" id="studentNameInput" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="studentPhoneInput">رقم الطالب</label>
+                  <input type="tel" id="studentPhoneInput">
+                </div>
+
+                <div class="form-group">
+                  <label for="studentGovernorateInput">المحافظة</label>
+                  <input type="text" id="studentGovernorateInput">
+                </div>
+
+                <div class="form-group">
+                  <label for="parentNameInput">اسم ولي الأمر</label>
+                  <input type="text" id="parentNameInput">
+                </div>
+
+                <div class="form-group">
+                  <label for="parentPhoneInput">رقم ولي الأمر</label>
+                  <input type="tel" id="parentPhoneInput">
+                </div>
+
+                <div class="form-group">
+                  <label for="stageSelect">المرحلة</label>
+                  <select id="stageSelect">
+                    <option value="">اختر المرحلة</option>
+                  </select>
+                </div>
+
+                <div class="form-group hidden" id="trackGroup">
+                  <label for="trackSelect">المسار</label>
+                  <select id="trackSelect">
+                    <option value="">اختر المسار</option>
+                  </select>
+                </div>
+
+                <div class="form-message hidden" id="studentFormMessage"></div>
+
+                <button class="primary-btn admin-submit-btn" type="submit" id="saveStudentBtn">
+                  <span>حفظ بيانات الطالب</span>
+                  <i class="fa-solid fa-floppy-disk"></i>
+                </button>
+              </form>
+
+              <hr class="panel-divider">
+
+              <div class="sub-panel">
+                <div class="sub-panel-header">
+                  <h3>تفعيل كورس للطالب</h3>
+                </div>
+
+                <form class="admin-form" id="enrollmentForm">
+                  <div class="form-group">
+                    <label for="courseSelect">اختر الكورس</label>
+                    <select id="courseSelect" required>
+                      <option value="">اختر كورس</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="paymentAmountInput">المبلغ المدفوع</label>
+                    <input type="number" id="paymentAmountInput" min="0" value="0">
+                  </div>
+
+                  <div class="form-group">
+                    <label for="paymentMethodInput">طريقة الدفع</label>
+                    <select id="paymentMethodInput">
+                      <option value="whatsapp">واتساب / يدوي</option>
+                      <option value="cash">كاش</option>
+                      <option value="instapay">Instapay</option>
+                      <option value="vodafone_cash">Vodafone Cash</option>
+                      <option value="bank_transfer">تحويل بنكي</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="paymentNotesInput">ملاحظات</label>
+                    <textarea id="paymentNotesInput" placeholder="مثال: تم الدفع وتحويل صورة الإيصال"></textarea>
+                  </div>
+
+                  <div class="form-message hidden" id="enrollmentFormMessage"></div>
+
+                  <button class="primary-btn admin-submit-btn" type="submit" id="activateCourseBtn">
+                    <span>تفعيل الكورس</span>
+                    <i class="fa-solid fa-circle-check"></i>
+                  </button>
+                </form>
+              </div>
+
+              <hr class="panel-divider">
+
+              <div class="sub-panel">
+                <div class="sub-panel-header">
+                  <h3>كورسات الطالب</h3>
+                </div>
+
+                <div class="student-enrollments-list" id="studentEnrollmentsList">
+                  <p class="loading-text">اختر طالبًا لعرض كورساته.</p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>© جميع الحقوق محفوظة - منصة البكالورينجية</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/auth-ui.js"></script>
+  <script src="assets/js/admin-students.js"></script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>تفاصيل الكورس - منصة البكالورينجية</title>
+
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="assets/css/style.css" />
+
+  <!-- Page CSS -->
+  <link rel="stylesheet" href="assets/css/course-details.css" />
+
+  <!-- Icons -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
+</head>
+
+<body>
+
+  <header class="site-header">
+    <div class="container header-content">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">ب</span>
+        <span>منصة البكالورينجية</span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="index.html#stages">المراحل</a>
+        <a href="index.html#featuredCourses">الكورسات</a>
+        <a href="index.html#features">المميزات</a>
+        <a href="index.html#contact">تواصل معنا</a>
+      </nav>
+
+     <div class="auth-actions" id="authActions">
+  <a href="login.html" class="login-btn">تسجيل الدخول</a>
+  <a href="register.html" class="primary-btn small-header-btn">إنشاء حساب</a>
+</div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Loading -->
+    <section class="course-loading-section" id="pageLoading">
+      <div class="container">
+        <div class="course-loading-card">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <p>جاري تحميل تفاصيل الكورس...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Error -->
+    <section class="course-error-section hidden" id="pageError">
+      <div class="container">
+        <div class="course-error-card">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <h1>حدث خطأ</h1>
+          <p id="errorMessage">لم نتمكن من تحميل بيانات الكورس.</p>
+          <a href="index.html" class="primary-btn">
+            الرجوع للرئيسية
+            <i class="fa-solid fa-arrow-left"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Course Details -->
+    <section class="course-details-hero hidden" id="courseDetailsSection">
+      <div class="container">
+
+        <div class="back-row">
+          <a href="javascript:history.back()" class="back-link">
+            <i class="fa-solid fa-arrow-right"></i>
+            رجوع
+          </a>
+        </div>
+
+        <div class="course-details-card">
+
+          <div class="course-thumbnail">
+            <img
+              id="courseThumbnail"
+              src="https://placehold.co/1280x720/e2f3ff/1769aa?text=Course"
+              alt="صورة الكورس"
+            />
+
+            <span class="course-price-large" id="coursePrice">0 جنيه</span>
+          </div>
+
+          <div class="course-main-info">
+            <span class="eyebrow">تفاصيل الكورس</span>
+
+            <h1 id="courseTitle">عنوان الكورس</h1>
+
+            <p id="courseDescription">
+              وصف الكورس يظهر هنا.
+            </p>
+
+            <div class="course-info-tags" id="courseTags">
+              <span>جاري التحميل...</span>
+            </div>
+
+            <div class="teacher-mini-card" id="teacherMiniCard">
+              <img
+                id="teacherImage"
+                src="https://placehold.co/300x300/e2f3ff/1769aa?text=Teacher"
+                alt="صورة المدرس"
+              />
+
+              <div>
+                <span>المدرس</span>
+                <h3 id="teacherName">اسم المدرس</h3>
+              </div>
+            </div>
+
+            <div class="course-actions">
+              <a href="#" target="_blank" class="primary-btn" id="activateCourseBtn">
+                <i class="fa-brands fa-whatsapp"></i>
+                تفعيل الكورس عبر واتساب
+              </a>
+
+              <a href="#courseLessons" class="secondary-btn">
+                عرض الدروس
+                <i class="fa-solid fa-arrow-down"></i>
+              </a>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Lessons -->
+    <section class="section course-lessons-section hidden" id="courseLessons">
+      <div class="container">
+
+        <div class="section-heading">
+          <span>محتوى الكورس</span>
+          <h2>دروس الكورس</h2>
+          <p>هنا تظهر الدروس وروابط الفيديو والملفات الخاصة بالكورس.</p>
+        </div>
+
+        <div class="course-progress-box hidden" id="courseProgressBox">
+  <div>
+    <span>تقدمك في الكورس</span>
+    <strong id="courseProgressText">0%</strong>
+  </div>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="courseProgressFill"></div>
+  </div>
+</div>
+        <div class="lessons-list" id="lessonsContainer">
+          <p class="loading-text">جاري تحميل الدروس...</p>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>© جميع الحقوق محفوظة - منصة البكالورينجية</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/auth-ui.js"></script>
+  <script src="assets/js/course-details.js"></script>
+</body>
+</html>

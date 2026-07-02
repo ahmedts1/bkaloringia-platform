@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>حساب الطالب - منصة البكالورينجية</title>
+
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="assets/css/style.css" />
+
+  <!-- Page CSS -->
+  <link rel="stylesheet" href="assets/css/student-profile.css" />
+
+  <!-- Icons -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
+</head>
+
+<body>
+
+  <header class="site-header">
+    <div class="container header-content">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">ب</span>
+        <span>منصة البكالورينجية</span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="index.html#stages">المراحل</a>
+        <a href="index.html#featuredCourses">الكورسات</a>
+        <a href="index.html#features">المميزات</a>
+        <a href="index.html#contact">تواصل معنا</a>
+      </nav>
+
+     <div class="auth-actions" id="authActions">
+  <a href="login.html" class="login-btn">تسجيل الدخول</a>
+  <a href="register.html" class="primary-btn small-header-btn">إنشاء حساب</a>
+</div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Loading -->
+    <section class="student-loading-section" id="pageLoading">
+      <div class="container">
+        <div class="student-loading-card">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <p>جاري تحميل حساب الطالب...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Error -->
+    <section class="student-error-section hidden" id="pageError">
+      <div class="container">
+        <div class="student-error-card">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <h1>حدث خطأ</h1>
+          <p id="errorMessage">لم نتمكن من تحميل بيانات الحساب.</p>
+
+          <a href="login.html" class="primary-btn">
+            تسجيل الدخول
+            <i class="fa-solid fa-arrow-left"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Profile -->
+    <section class="student-profile-section hidden" id="studentProfileSection">
+      <div class="container">
+
+        <div class="student-profile-hero">
+
+          <div class="student-welcome-card">
+            <span class="eyebrow">حساب الطالب</span>
+
+            <h1>
+              أهلًا يا
+              <span id="studentName">طالب</span>
+            </h1>
+
+            <p>
+              من هنا تقدر تتابع كورساتك، بيانات حسابك، اشتراكاتك، ونسبة تقدمك داخل المنصة.
+            </p>
+
+            <div class="student-quick-actions">
+              <a href="index.html#featuredCourses" class="primary-btn">
+                تصفح الكورسات
+                <i class="fa-solid fa-book-open"></i>
+              </a>
+
+              <a href="#accountData" class="secondary-btn">
+                بيانات الحساب
+                <i class="fa-solid fa-user"></i>
+              </a>
+            </div>
+          </div>
+
+          <div class="student-summary-card">
+            <div class="summary-icon">
+              <i class="fa-solid fa-user-graduate"></i>
+            </div>
+
+            <h2 id="summaryName">اسم الطالب</h2>
+
+            <div class="summary-line">
+              <span>المرحلة</span>
+              <strong id="summaryStage">غير محددة</strong>
+            </div>
+
+            <div class="summary-line">
+              <span>المسار</span>
+              <strong id="summaryTrack">لا يوجد</strong>
+            </div>
+
+            <div class="summary-line">
+              <span>عدد الكورسات</span>
+              <strong id="summaryCoursesCount">0</strong>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <section class="profile-section" id="lastOpenedCoursesSection">
+  <div class="section-header">
+    <div>
+      <span>متابعة التعلم</span>
+      <h2>آخر كورسات فتحتها</h2>
+    </div>
+  </div>
+
+  <div class="student-courses-grid" id="lastOpenedCoursesContainer">
+    <p class="loading-text">جاري تحميل آخر الكورسات...</p>
+  </div>
+</section>
+
+    <!-- Dashboard -->
+    <section class="section student-dashboard-section hidden" id="studentDashboardSection">
+      <div class="container">
+
+        <div class="student-dashboard-grid">
+
+          <!-- Account Data -->
+          <div class="dashboard-card account-card" id="accountData">
+            <div class="dashboard-card-header">
+              <div>
+                <span>بياناتك</span>
+                <h2>بيانات الحساب</h2>
+              </div>
+
+              <i class="fa-solid fa-id-card"></i>
+            </div>
+
+            <div class="account-info-list">
+              <div class="account-info-item">
+                <span>الاسم</span>
+                <strong id="profileFullName">-</strong>
+              </div>
+
+              <div class="account-info-item">
+                <span>البريد الإلكتروني</span>
+                <strong id="profileEmail">-</strong>
+              </div>
+
+              <div class="account-info-item">
+                <span>رقم الهاتف</span>
+                <strong id="profilePhone">-</strong>
+              </div>
+
+              <div class="account-info-item">
+                <span>المحافظة</span>
+                <strong id="profileGovernorate">-</strong>
+              </div>
+
+              <div class="account-info-item">
+                <span>المرحلة</span>
+                <strong id="profileStage">-</strong>
+              </div>
+
+              <div class="account-info-item">
+                <span>المسار</span>
+                <strong id="profileTrack">-</strong>
+              </div>
+
+              <div class="account-info-item">
+                <span>اسم ولي الأمر</span>
+                <strong id="profileParentName">-</strong>
+              </div>
+
+              <div class="account-info-item">
+                <span>رقم ولي الأمر</span>
+                <strong id="profileParentPhone">-</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Enrolled Courses -->
+          <div class="dashboard-card courses-card">
+            <div class="dashboard-card-header">
+              <div>
+                <span>كورساتك</span>
+                <h2>الكورسات المشترك فيها</h2>
+              </div>
+
+              <i class="fa-solid fa-layer-group"></i>
+            </div>
+
+            <div class="student-courses-list" id="enrolledCoursesContainer">
+              <p class="loading-text">جاري تحميل الكورسات...</p>
+            </div>
+          </div>
+
+          <!-- Last Opened -->
+          <div class="dashboard-card small-dashboard-card">
+            <div class="dashboard-card-header">
+              <div>
+                <span>آخر نشاط</span>
+                <h2>آخر كورسات فتحتها</h2>
+              </div>
+
+              <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+
+            <div class="placeholder-box">
+              <i class="fa-solid fa-circle-info"></i>
+              <p>
+                سيتم تفعيل هذا الجزء لاحقًا بعد تسجيل آخر درس أو كورس يفتحه الطالب.
+              </p>
+            </div>
+          </div>
+
+          <!-- Payments -->
+          <div class="dashboard-card small-dashboard-card">
+            <div class="dashboard-card-header">
+              <div>
+                <span>الاشتراكات</span>
+                <h2>سجل المدفوعات</h2>
+              </div>
+
+              <i class="fa-solid fa-receipt"></i>
+            </div>
+
+            <div class="payments-list" id="paymentsContainer">
+              <p class="loading-text">جاري تحميل سجل الاشتراكات...</p>
+            </div>
+          </div>
+
+          <!-- Settings -->
+          <div class="dashboard-card small-dashboard-card">
+            <div class="dashboard-card-header">
+              <div>
+                <span>الإعدادات</span>
+                <h2>إدارة الحساب</h2>
+              </div>
+
+              <i class="fa-solid fa-gear"></i>
+            </div>
+
+            <div class="settings-actions">
+              <button class="secondary-btn disabled-settings-btn" type="button">
+                تعديل بيانات الحساب قريبًا
+              </button>
+
+              <button class="secondary-btn disabled-settings-btn" type="button">
+                تغيير كلمة المرور قريبًا
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>© جميع الحقوق محفوظة - منصة البكالورينجية</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/auth-ui.js"></script>
+  <script src="assets/js/student-profile.js"></script>
+</body>
+</html>

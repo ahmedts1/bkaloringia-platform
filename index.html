@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>منصة البكالورينجية</title>
+
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="assets/css/style.css" />
+
+  <!-- Icons -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
+</head>
+
+<body>
+
+  <header class="site-header">
+    <div class="container header-content">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">ب</span>
+        <span>منصة البكالورينجية</span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="#stages">المراحل</a>
+        <a href="#featuredCourses">الكورسات</a>
+        <a href="#features">المميزات</a>
+        <a href="#contact">تواصل معنا</a>
+      </nav>
+
+    <div class="auth-actions" id="authActions">
+  <a href="login.html" class="login-btn">تسجيل الدخول</a>
+  <a href="register.html" class="primary-btn small-header-btn">إنشاء حساب</a>
+</div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="container hero-grid">
+
+        <div class="hero-text">
+          <span class="eyebrow">تعلم بطريقة أذكى</span>
+
+          <h1 id="platformName">منصة البكالورينجية</h1>
+
+          <p id="platformDescription">
+            منصة تعليمية تساعد طلاب البكالوريا على الوصول لأفضل المدرسين والكورسات بسهولة.
+          </p>
+
+          <div class="hero-buttons">
+            <a href="#stages" class="primary-btn">
+              ابدأ الآن
+              <i class="fa-solid fa-arrow-left"></i>
+            </a>
+
+            <a href="#featuredCourses" class="secondary-btn">
+              شاهد الكورسات
+            </a>
+          </div>
+
+          <div class="social-links" id="socialLinks">
+            <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+            <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-card floating-card card-one">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <span>تعلم من أفضل المدرسين</span>
+          </div>
+
+          <div class="hero-image">
+            <img
+              id="heroImage"
+             src="assets/images/hero-image.png.png"
+              alt="منصة تعليمية"
+            />
+          </div>
+
+          <div class="hero-card floating-card card-two">
+            <i class="fa-solid fa-play"></i>
+            <span>كورسات منظمة</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Stages Section -->
+    <section class="section stages-section" id="stages">
+      <div class="container">
+
+        <div class="section-heading compact-heading">
+          <span>اختيار المرحلة</span>
+          <h2>ابدأ باختيار مرحلتك</h2>
+          <p>اختار المرحلة أو المسار المناسب لعرض المدرسين المتاحين.</p>
+        </div>
+
+        <div class="stages-panel">
+          <div class="cards-grid stage-grid" id="stagesContainer">
+            <p class="loading-text">جاري تحميل المراحل...</p>
+          </div>
+
+          <div class="tracks-box hidden" id="tracksBox">
+            <div class="tracks-header">
+              <div>
+                <h3>مسارات تانية بكالوريا</h3>
+                <p>اختر المسار لعرض المدرسين المتاحين.</p>
+              </div>
+              <i class="fa-solid fa-route"></i>
+            </div>
+
+            <div class="track-list" id="tracksContainer"></div>
+          </div>
+
+          <div class="message-box hidden" id="comingSoonMessage">
+            <i class="fa-solid fa-clock"></i>
+            <span>ستكون متاحة العام القادم</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Teachers Section -->
+    <section class="section teachers-section" id="teachersSection">
+      <div class="container">
+
+        <div class="section-heading">
+          <span>المدرسين</span>
+          <h2 id="teachersTitle">المدرسين المتاحين</h2>
+          <p>اختر المدرس لعرض البروفايل والكورسات الخاصة به.</p>
+        </div>
+
+        <div class="cards-grid teachers-grid" id="teachersContainer">
+          <p class="empty-text">اختر مرحلة أو مسار لعرض المدرسين.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Featured Courses Section -->
+    <section class="section courses-section" id="featuredCourses">
+      <div class="container">
+
+        <div class="section-heading">
+          <span>الكورسات</span>
+          <h2>الكورسات الأكثر مشاهدة على المنصة</h2>
+        
+        </div>
+
+        <div class="cards-grid courses-grid" id="featuredCoursesContainer">
+          <p class="loading-text">جاري تحميل الكورسات...</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="section features-section" id="features">
+      <div class="container">
+
+        <div class="section-heading">
+          <span>لماذا نحن؟</span>
+          <h2>مميزات منصة البكالورينجية</h2>
+          <p>تجربة تعليمية منظمة ومريحة للطالب.</p>
+        </div>
+
+        <div class="cards-grid features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fa-solid fa-chalkboard-user"></i>
+            </div>
+            <h3>مدرسين متخصصين</h3>
+            <p>اختار المدرس المناسب حسب مرحلتك ومسارك الدراسي بسهولة.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <h3>محتوى منظم</h3>
+            <p>كورسات ودروس وملفات مرتبة لمساعدتك على المذاكرة بوضوح.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fa-solid fa-play-circle"></i>
+            </div>
+            <h3>فيديوهات تعليمية</h3>
+            <p>تابع الدروس من خلال روابط فيديوهات YouTube بطريقة سهلة.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fa-solid fa-user-graduate"></i>
+            </div>
+            <h3>متابعة تقدمك</h3>
+            <p>تابع كورساتك المشترك فيها وآخر الدروس التي فتحتها.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="section contact-section" id="contact">
+      <div class="container contact-box">
+        <div>
+          <span class="eyebrow">تواصل معنا</span>
+          <h2>محتاج مساعدة في تفعيل كورس؟</h2>
+          <p>تواصل معنا عبر واتساب، وسيتم مساعدتك في أسرع وقت.</p>
+        </div>
+
+        <a href="#" class="primary-btn" id="whatsappBtn" target="_blank">
+          <i class="fa-brands fa-whatsapp"></i>
+          تواصل واتساب
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>© جميع الحقوق محفوظة - منصة البكالورينجية</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/auth-ui.js"></script>
+  <script src="assets/js/home.js"></script>
+</body>
+</html>

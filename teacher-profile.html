@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>بروفايل المدرس - منصة البكالورينجية</title>
+
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="assets/css/style.css" />
+
+  <!-- Page CSS -->
+  <link rel="stylesheet" href="assets/css/teacher-profile.css" />
+
+  <!-- Icons -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
+</head>
+
+<body>
+
+  <header class="site-header">
+    <div class="container header-content">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">ب</span>
+        <span>منصة البكالورينجية</span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="index.html#stages">المراحل</a>
+        <a href="index.html#featuredCourses">الكورسات</a>
+        <a href="index.html#features">المميزات</a>
+        <a href="index.html#contact">تواصل معنا</a>
+      </nav>
+
+  <div class="auth-actions" id="authActions">
+  <a href="login.html" class="login-btn">تسجيل الدخول</a>
+  <a href="register.html" class="primary-btn small-header-btn">إنشاء حساب</a>
+</div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Loading -->
+    <section class="teacher-loading-section" id="pageLoading">
+      <div class="container">
+        <div class="teacher-loading-card">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <p>جاري تحميل بيانات المدرس...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Error -->
+    <section class="teacher-error-section hidden" id="pageError">
+      <div class="container">
+        <div class="teacher-error-card">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <h1>حدث خطأ</h1>
+          <p id="errorMessage">لم نتمكن من تحميل بيانات المدرس.</p>
+          <a href="index.html" class="primary-btn">
+            الرجوع للرئيسية
+            <i class="fa-solid fa-arrow-left"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Teacher Profile -->
+    <section class="teacher-profile-hero hidden" id="teacherProfileSection">
+      <div class="container">
+
+        <div class="back-row">
+          <a href="index.html#teachersSection" class="back-link">
+            <i class="fa-solid fa-arrow-right"></i>
+            الرجوع للمدرسين
+          </a>
+        </div>
+
+        <div class="teacher-profile-card">
+
+          <div class="teacher-profile-image">
+            <img
+              id="teacherImage"
+              src="https://placehold.co/500x500/e2f3ff/1769aa?text=Teacher"
+              alt="صورة المدرس"
+            />
+          </div>
+
+          <div class="teacher-profile-info">
+            <span class="eyebrow">بروفايل المدرس</span>
+
+            <h1 id="teacherName">اسم المدرس</h1>
+
+            <div class="teacher-subjects-list" id="teacherSubjects">
+              <span>جاري تحميل المواد...</span>
+            </div>
+
+            <p class="teacher-profile-note">
+              اختر الكورس المناسب لك، ثم تواصل عبر واتساب لتفعيل الاشتراك.
+            </p>
+
+          <div class="teacher-profile-actions">
+  <a href="#teacherCourses" class="primary-btn">
+    عرض الكورسات
+    <i class="fa-solid fa-arrow-down"></i>
+  </a>
+</div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Courses -->
+    <section class="section teacher-courses-section hidden" id="teacherCourses">
+      <div class="container">
+
+        <div class="section-heading">
+          <span>كورسات المدرس</span>
+          <h2 id="coursesTitle">الكورسات المتاحة</h2>
+          <p>كل كورس يحتوي على التفاصيل الأساسية وزر تفعيل عبر واتساب.</p>
+        </div>
+
+        <div class="cards-grid courses-grid" id="teacherCoursesContainer">
+          <p class="loading-text">جاري تحميل الكورسات...</p>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>© جميع الحقوق محفوظة - منصة البكالورينجية</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/auth-ui.js"></script>
+  <script src="assets/js/teacher-profile.js"></script>
+</body>
+</html>

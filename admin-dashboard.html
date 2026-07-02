@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>لوحة تحكم الأدمن - منصة البكالورينجية</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/admin-dashboard.css" />
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
+</head>
+
+<body>
+
+  <header class="site-header">
+    <div class="container header-content">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">ب</span>
+        <span>منصة البكالورينجية</span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="#overview">نظرة عامة</a>
+        <a href="admin-teachers.html"> المدرسين</a>
+        <a href="admin-courses.html"> الكورسات</a>
+        <a href="admin-students.html"> الطلاب</a>
+        <a href="admin-stages.html">المراحل والمسارات</a>
+        <a href="admin-teacher-subjects.html">مواد المدرسين</a>
+        <a href="admin-teacher-assignments.html">ربط المدرسين</a>
+        <a href="#settings">الإعدادات</a>
+      </nav>
+
+      <div class="auth-actions" id="authActions">
+  <a href="login.html" class="login-btn">تسجيل الدخول</a>
+  <a href="register.html" class="primary-btn small-header-btn">إنشاء حساب</a>
+</div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Loading -->
+    <section class="admin-loading-section" id="pageLoading">
+      <div class="container">
+        <div class="admin-message-card">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <p>جاري تحميل لوحة تحكم الأدمن...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Error -->
+    <section class="admin-error-section hidden" id="pageError">
+      <div class="container">
+        <div class="admin-message-card">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <h1>حدث خطأ</h1>
+          <p id="errorMessage">لم نتمكن من تحميل لوحة التحكم.</p>
+
+          <a href="login.html" class="primary-btn">
+            تسجيل الدخول
+            <i class="fa-solid fa-arrow-left"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dashboard -->
+    <section class="admin-dashboard-section hidden" id="dashboardSection">
+      <div class="container">
+
+        <div class="admin-hero" id="overview">
+          <div>
+            <span class="eyebrow">لوحة تحكم الأدمن</span>
+
+            <h1>
+              أهلًا يا
+              <span id="adminName">أدمن</span>
+            </h1>
+
+            <p>
+              من هنا تقدر تتابع المنصة، المدرسين، الطلاب، الكورسات، الاشتراكات، والإعدادات الأساسية.
+            </p>
+          </div>
+
+          <div class="admin-stats-grid">
+            <div class="admin-stat-card">
+              <i class="fa-solid fa-users"></i>
+              <span>الطلاب</span>
+              <strong id="studentsCount">0</strong>
+            </div>
+
+            <div class="admin-stat-card">
+              <i class="fa-solid fa-chalkboard-user"></i>
+              <span>المدرسين</span>
+              <strong id="teachersCount">0</strong>
+            </div>
+
+            <div class="admin-stat-card">
+              <i class="fa-solid fa-book-open"></i>
+              <span>الكورسات</span>
+              <strong id="coursesCount">0</strong>
+            </div>
+
+            <div class="admin-stat-card">
+              <i class="fa-solid fa-receipt"></i>
+              <span>الاشتراكات</span>
+              <strong id="enrollmentsCount">0</strong>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="section admin-content-section hidden" id="adminContent">
+      <div class="container">
+
+        <div class="admin-grid">
+
+          <!-- Teachers -->
+          <div class="admin-panel" id="teachers">
+            <div class="panel-header">
+              <div>
+                <span>المدرسين</span>
+                <h2>إدارة المدرسين</h2>
+              </div>
+              <i class="fa-solid fa-chalkboard-user"></i>
+            </div>
+
+            <form class="admin-form" id="addTeacherForm">
+              <div class="form-group">
+                <label for="teacherNameInput">اسم المدرس</label>
+                <input type="text" id="teacherNameInput" placeholder="مثال: أ/ أحمد محمد" required>
+              </div>
+
+              <div class="form-group">
+                <label for="teacherImageInput">رابط صورة المدرس</label>
+                <input type="url" id="teacherImageInput" placeholder="https://example.com/teacher.jpg">
+              </div>
+
+              <div class="form-group">
+                <label for="teacherWhatsappInput">رقم واتساب المدرس</label>
+                <input type="tel" id="teacherWhatsappInput" placeholder="مثال: 201000000000">
+              </div>
+
+              <div class="form-message hidden" id="teacherFormMessage"></div>
+
+              <button type="submit" class="primary-btn admin-submit-btn" id="addTeacherBtn">
+                <span>إضافة مدرس</span>
+                <i class="fa-solid fa-plus"></i>
+              </button>
+            </form>
+
+            <div class="admin-list" id="teachersList">
+              <p class="loading-text">جاري تحميل المدرسين...</p>
+            </div>
+          </div>
+
+          <!-- Courses -->
+          <div class="admin-panel large-panel" id="courses">
+            <div class="panel-header">
+              <div>
+                <span>الكورسات</span>
+                <h2>كل الكورسات</h2>
+              </div>
+              <i class="fa-solid fa-book-open"></i>
+            </div>
+
+            <div class="admin-list" id="coursesList">
+              <p class="loading-text">جاري تحميل الكورسات...</p>
+            </div>
+          </div>
+
+          <!-- Students -->
+          <div class="admin-panel large-panel" id="students">
+            <div class="panel-header">
+              <div>
+                <span>الطلاب</span>
+                <h2>قائمة الطلاب</h2>
+              </div>
+              <i class="fa-solid fa-user-graduate"></i>
+            </div>
+
+            <div class="admin-list" id="studentsList">
+              <p class="loading-text">جاري تحميل الطلاب...</p>
+            </div>
+          </div>
+
+          <!-- Activate Course -->
+          <div class="admin-panel" id="subscriptions">
+            <div class="panel-header">
+              <div>
+                <span>الاشتراكات</span>
+                <h2>تفعيل كورس لطالب</h2>
+              </div>
+              <i class="fa-solid fa-circle-check"></i>
+            </div>
+
+            <form class="admin-form" id="activateCourseForm">
+              <div class="form-group">
+                <label for="studentSelect">اختر الطالب</label>
+                <select id="studentSelect" required>
+                  <option value="">جاري تحميل الطلاب...</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="courseSelect">اختر الكورس</label>
+                <select id="courseSelect" required>
+                  <option value="">جاري تحميل الكورسات...</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="paymentAmount">المبلغ المدفوع</label>
+                <input type="number" id="paymentAmount" min="0" placeholder="مثال: 250">
+              </div>
+
+              <div class="form-group">
+                <label for="paymentNotes">ملاحظات</label>
+                <textarea id="paymentNotes" placeholder="مثال: تم الدفع عبر واتساب"></textarea>
+              </div>
+
+              <div class="form-message hidden" id="activateFormMessage"></div>
+
+              <button type="submit" class="primary-btn admin-submit-btn" id="activateCourseBtn">
+                <span>تفعيل الكورس</span>
+                <i class="fa-solid fa-arrow-left"></i>
+              </button>
+            </form>
+          </div>
+
+          <!-- Settings -->
+          <div class="admin-panel" id="settings">
+            <div class="panel-header">
+              <div>
+                <span>الإعدادات</span>
+                <h2>إعدادات المنصة</h2>
+              </div>
+              <i class="fa-solid fa-gear"></i>
+            </div>
+
+            <form class="admin-form" id="settingsForm">
+              <div class="form-group">
+                <label for="platformNameInput">اسم المنصة</label>
+                <input type="text" id="platformNameInput" placeholder="منصة البكالورينجية">
+              </div>
+
+              <div class="form-group">
+                <label for="platformDescriptionInput">وصف مختصر</label>
+                <textarea id="platformDescriptionInput" placeholder="وصف المنصة"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="defaultWhatsappInput">رقم واتساب المنصة</label>
+                <input type="tel" id="defaultWhatsappInput" placeholder="201000000000">
+              </div>
+
+              <div class="form-group">
+                <label for="facebookInput">رابط Facebook</label>
+                <input type="url" id="facebookInput" placeholder="https://facebook.com/...">
+              </div>
+
+              <div class="form-group">
+                <label for="instagramInput">رابط Instagram</label>
+                <input type="url" id="instagramInput" placeholder="https://instagram.com/...">
+              </div>
+
+              <div class="form-group">
+                <label for="tiktokInput">رابط TikTok</label>
+                <input type="url" id="tiktokInput" placeholder="https://tiktok.com/@...">
+              </div>
+
+              <div class="form-group">
+                <label for="youtubeInput">رابط YouTube</label>
+                <input type="url" id="youtubeInput" placeholder="https://youtube.com/...">
+              </div>
+
+              <div class="form-message hidden" id="settingsFormMessage"></div>
+
+              <button type="submit" class="primary-btn admin-submit-btn" id="saveSettingsBtn">
+                <span>حفظ الإعدادات</span>
+                <i class="fa-solid fa-floppy-disk"></i>
+              </button>
+            </form>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>© جميع الحقوق محفوظة - منصة البكالورينجية</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/auth-ui.js"></script>
+  <script src="assets/js/admin-dashboard.js"></script>
+</body>
+</html>

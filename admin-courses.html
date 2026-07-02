@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>إدارة الكورسات - منصة البكالورينجية</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/admin-courses.css" />
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
+</head>
+
+<body>
+
+  <header class="site-header">
+    <div class="container header-content">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">ب</span>
+        <span>منصة البكالورينجية</span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="admin-dashboard.html">لوحة الأدمن</a>
+        <a href="admin-teachers.html">إدارة المدرسين</a>
+        <a href="admin-stages.html">المراحل والمسارات</a>
+        <a href="admin-teacher-subjects.html">مواد المدرسين</a>
+        <a href="admin-teacher-assignments.html">ربط المدرسين</a>
+        <a href="index.html">عرض الموقع</a>
+      </nav>
+
+      <div class="auth-actions">
+        <button class="admin-logout-btn" id="logoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          خروج
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="admin-courses-loading" id="pageLoading">
+      <div class="container">
+        <div class="message-card">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <p>جاري تحميل إدارة الكورسات...</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-courses-error hidden" id="pageError">
+      <div class="container">
+        <div class="message-card">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <h1>حدث خطأ</h1>
+          <p id="errorMessage">لم نتمكن من تحميل الصفحة.</p>
+
+          <a href="login.html" class="primary-btn">
+            تسجيل الدخول
+            <i class="fa-solid fa-arrow-left"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-courses-section hidden" id="pageContent">
+      <div class="container">
+
+        <div class="admin-courses-hero">
+          <div>
+            <span class="eyebrow">إدارة الكورسات</span>
+            <h1>الكورسات</h1>
+            <p>
+              من هنا تقدر تضيف وتعدل وتحذف الكورسات، وتتحكم في المدرس والمرحلة والمسار والسعر والصورة والكورسات المميزة.
+            </p>
+          </div>
+
+          <div class="hero-mini-card">
+            <i class="fa-solid fa-book-open"></i>
+            <span>عدد الكورسات</span>
+            <strong id="coursesCount">0</strong>
+          </div>
+        </div>
+
+        <div class="admin-courses-grid">
+
+          <div class="admin-panel" id="courseFormPanel">
+            <div class="panel-header">
+              <div>
+                <span>بيانات الكورس</span>
+                <h2 id="formTitle">إضافة كورس جديد</h2>
+              </div>
+
+              <i class="fa-solid fa-plus"></i>
+            </div>
+
+            <form class="admin-form" id="courseForm">
+              <input type="hidden" id="courseIdInput">
+
+              <div class="form-group">
+                <label for="courseTitleInput">عنوان الكورس</label>
+                <input type="text" id="courseTitleInput" placeholder="مثال: كورس الرياضيات كامل" required>
+              </div>
+
+              <div class="form-group">
+                <label for="courseDescriptionInput">وصف الكورس</label>
+                <textarea id="courseDescriptionInput" placeholder="اكتب وصف مختصر للكورس"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="courseSubjectInput">اسم المادة</label>
+                <input type="text" id="courseSubjectInput" placeholder="مثال: رياضيات" required>
+              </div>
+
+              <div class="form-group">
+                <label for="teacherSelect">المدرس</label>
+                <select id="teacherSelect" required>
+                  <option value="">جاري تحميل المدرسين...</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="stageSelect">المرحلة</label>
+                <select id="stageSelect" required>
+                  <option value="">جاري تحميل المراحل...</option>
+                </select>
+              </div>
+
+              <div class="form-group hidden" id="trackGroup">
+                <label for="trackSelect">المسار</label>
+                <select id="trackSelect">
+                  <option value="">اختر المسار</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="coursePriceInput">السعر بالجنيه</label>
+                <input type="number" id="coursePriceInput" min="0" value="0" required>
+              </div>
+
+              <div class="form-group">
+                <label for="courseThumbnailInput">صورة الكورس من الجهاز</label>
+                <input type="file" id="courseThumbnailInput" accept="image/png, image/jpeg, image/webp">
+                <small>يفضل صورة 16:9 مثل Thumbnail اليوتيوب. الحد الأقصى 5MB.</small>
+              </div>
+
+              <div class="current-file-box hidden" id="currentThumbnailBox">
+                <span>الصورة الحالية:</span>
+                <a href="#" target="_blank" id="currentThumbnailLink">عرض الصورة</a>
+              </div>
+
+              <label class="check-row">
+                <input type="checkbox" id="isFeaturedInput">
+                <span>كورس مميز في الصفحة الرئيسية</span>
+              </label>
+
+              <div class="form-group" id="featuredOrderGroup">
+                <label for="featuredOrderInput">ترتيب الكورس المميز</label>
+                <input type="number" id="featuredOrderInput" min="1" value="1">
+              </div>
+
+              <label class="check-row">
+                <input type="checkbox" id="isPublishedInput" checked>
+                <span>الكورس ظاهر للطلاب</span>
+              </label>
+
+              <div class="form-message hidden" id="courseFormMessage"></div>
+
+              <div class="form-actions">
+                <button type="submit" class="primary-btn admin-submit-btn" id="saveCourseBtn">
+                  <span>حفظ الكورس</span>
+                  <i class="fa-solid fa-floppy-disk"></i>
+                </button>
+
+                <button type="button" class="secondary-btn admin-submit-btn" id="resetCourseBtn">
+                  إلغاء التعديل
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="admin-panel large-panel">
+            <div class="panel-header">
+              <div>
+                <span>القائمة</span>
+                <h2>كل الكورسات</h2>
+              </div>
+
+              <i class="fa-solid fa-list"></i>
+            </div>
+
+            <div class="filters-row">
+              <div class="form-group">
+                <label for="filterTeacherSelect">فلترة بالمدرس</label>
+                <select id="filterTeacherSelect">
+                  <option value="">كل المدرسين</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="filterStageSelect">فلترة بالمرحلة</label>
+                <select id="filterStageSelect">
+                  <option value="">كل المراحل</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="admin-list" id="coursesList">
+              <p class="loading-text">جاري تحميل الكورسات...</p>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>© جميع الحقوق محفوظة - منصة البكالورينجية</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/auth-ui.js"></script>
+  <script src="assets/js/admin-courses.js"></script>
+</body>
+</html>

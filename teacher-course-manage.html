@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>إدارة الكورس - منصة البكالورينجية</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/teacher-course-manage.css" />
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
+</head>
+
+<body>
+
+  <header class="site-header">
+    <div class="container header-content">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">ب</span>
+        <span>منصة البكالورينجية</span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="teacher-dashboard.html">لوحة المدرس</a>
+        <a href="#courseData">بيانات الكورس</a>
+        <a href="#lessonsData">الدروس</a>
+        <a href="index.html">عرض الموقع</a>
+      </nav>
+
+     <div class="auth-actions" id="authActions">
+  <a href="login.html" class="login-btn">تسجيل الدخول</a>
+  <a href="register.html" class="primary-btn small-header-btn">إنشاء حساب</a>
+</div>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="manage-loading-section" id="pageLoading">
+      <div class="container">
+        <div class="message-card">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <p>جاري تحميل إدارة الكورس...</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="manage-error-section hidden" id="pageError">
+      <div class="container">
+        <div class="message-card">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <h1>حدث خطأ</h1>
+          <p id="errorMessage">لم نتمكن من تحميل الكورس.</p>
+
+          <a href="teacher-dashboard.html" class="primary-btn">
+            العودة للوحة المدرس
+            <i class="fa-solid fa-arrow-left"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="manage-course-section hidden" id="pageContent">
+      <div class="container">
+
+        <div class="manage-hero">
+          <div>
+            <span class="eyebrow">إدارة الكورس</span>
+            <h1 id="heroCourseTitle">كورس</h1>
+            <p>
+              من هنا تقدر تعدل بيانات الكورس وتدير الدروس الخاصة به.
+            </p>
+          </div>
+
+          <div class="hero-actions">
+            <a href="#" class="secondary-btn" id="viewCourseBtn">
+              عرض الكورس
+            </a>
+
+            <button class="danger-btn" id="deleteCourseBtn">
+              حذف الكورس
+            </button>
+          </div>
+        </div>
+
+        <div class="manage-grid">
+
+          <!-- Course Data -->
+          <div class="manage-panel" id="courseData">
+            <div class="panel-header">
+              <div>
+                <span>بيانات الكورس</span>
+                <h2>تعديل بيانات الكورس</h2>
+              </div>
+              <i class="fa-solid fa-pen-to-square"></i>
+            </div>
+
+            <form class="manage-form" id="courseForm">
+
+              <div class="form-group">
+                <label for="courseTitleInput">عنوان الكورس</label>
+                <input type="text" id="courseTitleInput" required>
+              </div>
+
+              <div class="form-group">
+                <label for="courseDescriptionInput">وصف الكورس</label>
+                <textarea id="courseDescriptionInput"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="courseSubjectInput">اسم المادة</label>
+                <input type="text" id="courseSubjectInput" required>
+              </div>
+
+              <div class="form-group">
+  <label for="courseThumbnailInput">صورة الكورس من الجهاز</label>
+  <input type="file" id="courseThumbnailInput" accept="image/png, image/jpeg, image/webp">
+  <small class="field-hint">
+    ارفع صورة بنسبة 16:9 مثل Thumbnail اليوتيوب. الصيغ المسموحة: JPG, PNG, WEBP.
+  </small>
+</div>
+
+<div class="current-file-box hidden" id="currentThumbnailBox">
+  <span>الصورة الحالية:</span>
+  <a href="#" target="_blank" id="currentThumbnailLink">عرض الصورة</a>
+</div>
+
+              <div class="form-group">
+                <label for="coursePriceInput">السعر</label>
+                <input type="number" id="coursePriceInput" min="0" required>
+              </div>
+
+              <div class="form-group">
+                <label for="stageSelect">المرحلة</label>
+                <select id="stageSelect" required>
+                  <option value="">جاري تحميل المراحل...</option>
+                </select>
+              </div>
+
+              <div class="form-group hidden" id="trackGroup">
+                <label for="trackSelect">المسار</label>
+                <select id="trackSelect">
+                  <option value="">اختر المسار</option>
+                </select>
+              </div>
+
+              <div class="form-message hidden" id="courseFormMessage"></div>
+
+              <button type="submit" class="primary-btn submit-btn" id="saveCourseBtn">
+                <span>حفظ تعديلات الكورس</span>
+                <i class="fa-solid fa-floppy-disk"></i>
+              </button>
+
+            </form>
+          </div>
+
+          <!-- Lessons -->
+          <div class="manage-panel large-panel" id="lessonsData">
+            <div class="panel-header">
+              <div>
+                <span>الدروس</span>
+                <h2>إدارة دروس الكورس</h2>
+              </div>
+              <i class="fa-solid fa-video"></i>
+            </div>
+
+            <form class="manage-form lesson-form" id="lessonForm">
+              <input type="hidden" id="lessonIdInput">
+
+              <div class="form-group">
+                <label for="lessonTitleInput">عنوان الدرس</label>
+                <input type="text" id="lessonTitleInput" required>
+              </div>
+
+              <div class="form-group">
+                <label for="lessonDescriptionInput">وصف الدرس</label>
+                <textarea id="lessonDescriptionInput"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="lessonYoutubeInput">رابط فيديو YouTube</label>
+                <input type="url" id="lessonYoutubeInput">
+              </div>
+
+              <div class="form-group">
+  <label for="lessonPdfInput">ملف PDF من الجهاز</label>
+  <input type="file" id="lessonPdfInput" accept="application/pdf">
+  <small class="field-hint">
+    ارفع ملف PDF الخاص بالدرس. الحد المقترح الآن 50MB.
+  </small>
+</div>
+
+<div class="current-file-box hidden" id="currentPdfBox">
+  <span>ملف PDF الحالي:</span>
+  <a href="#" target="_blank" id="currentPdfLink">فتح الملف</a>
+</div>
+
+              <div class="form-group">
+                <label for="lessonOrderInput">ترتيب الدرس</label>
+                <input type="number" id="lessonOrderInput" min="1" value="1" required>
+              </div>
+
+              <label class="check-row">
+                <input type="checkbox" id="lessonIsFreeInput">
+                <span>هذا الدرس مجاني ويظهر للجميع</span>
+              </label>
+
+              <div class="form-message hidden" id="lessonFormMessage"></div>
+
+              <div class="form-actions">
+                <button type="submit" class="primary-btn submit-btn" id="saveLessonBtn">
+                  <span>حفظ الدرس</span>
+                  <i class="fa-solid fa-floppy-disk"></i>
+                </button>
+
+                <button type="button" class="secondary-btn submit-btn" id="resetLessonBtn">
+                  إلغاء التعديل
+                </button>
+              </div>
+            </form>
+
+            <div class="lessons-list" id="lessonsList">
+              <p class="loading-text">جاري تحميل الدروس...</p>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>© جميع الحقوق محفوظة - منصة البكالورينجية</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/auth-ui.js"></script>
+  <script src="assets/js/teacher-course-manage.js"></script>
+</body>
+</html>

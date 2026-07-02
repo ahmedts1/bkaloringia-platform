@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>مشاهدة الدرس - منصة البكالورينجية</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/lesson-view.css" />
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
+</head>
+
+<body>
+
+  <header class="site-header">
+    <div class="container header-content">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">ب</span>
+        <span>منصة البكالورينجية</span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="index.html#stages">المراحل</a>
+        <a href="index.html#featuredCourses">الكورسات</a>
+        <a href="index.html#contact">تواصل معنا</a>
+      </nav>
+
+      <div class="auth-actions" id="authActions">
+        <a href="login.html" class="login-btn">تسجيل الدخول</a>
+        <a href="register.html" class="primary-btn small-header-btn">إنشاء حساب</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="lesson-loading-section" id="pageLoading">
+      <div class="container">
+        <div class="message-card">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <p>جاري تحميل الدرس...</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="lesson-error-section hidden" id="pageError">
+      <div class="container">
+        <div class="message-card">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <h1>حدث خطأ</h1>
+          <p id="errorMessage">لم نتمكن من تحميل الدرس.</p>
+
+          <a href="index.html" class="primary-btn">
+            العودة للرئيسية
+            <i class="fa-solid fa-arrow-left"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="lesson-view-section hidden" id="lessonViewSection">
+      <div class="container">
+
+        <div class="lesson-view-hero">
+          <div>
+            <span class="eyebrow" id="courseSubject">درس</span>
+            <h1 id="lessonTitle">عنوان الدرس</h1>
+            <p id="lessonDescription">وصف الدرس</p>
+          </div>
+
+          <a href="#" class="secondary-btn" id="backToCourseBtn">
+            العودة للكورس
+            <i class="fa-solid fa-arrow-left"></i>
+          </a>
+        </div>
+
+        <div class="lesson-video-card">
+          <div class="video-frame" id="videoFrame">
+            <p class="loading-text">جاري تجهيز الفيديو...</p>
+          </div>
+        </div>
+
+        <div class="lesson-actions-row">
+          <button type="button" class="primary-btn" id="markCompletedBtn">
+            <i class="fa-regular fa-circle-check"></i>
+            تم مشاهدة الدرس
+          </button>
+
+          <a href="#" class="secondary-btn hidden" id="openPdfBtn" target="_blank">
+            <i class="fa-solid fa-file-pdf"></i>
+            فتح ملف الدرس
+          </a>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>© جميع الحقوق محفوظة - منصة البكالورينجية</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/auth-ui.js"></script>
+  <script src="assets/js/lesson-view.js"></script>
+</body>
+</html>

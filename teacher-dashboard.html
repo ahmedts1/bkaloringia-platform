@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>لوحة تحكم المدرس - منصة البكالورينجية</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/teacher-dashboard.css" />
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
+</head>
+
+<body>
+
+  <header class="site-header">
+    <div class="container header-content">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">ب</span>
+        <span>منصة البكالورينجية</span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="index.html">الرئيسية</a>
+        <a href="#myCourses">كورساتي</a>
+        <a href="#addCourse">إضافة كورس</a>
+        <a href="#addLesson">إضافة درس</a>
+      </nav>
+
+     <div class="auth-actions" id="authActions">
+  <a href="login.html" class="login-btn">تسجيل الدخول</a>
+  <a href="register.html" class="primary-btn small-header-btn">إنشاء حساب</a>
+</div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Loading -->
+    <section class="teacher-dashboard-loading" id="pageLoading">
+      <div class="container">
+        <div class="dashboard-message-card">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <p>جاري تحميل لوحة تحكم المدرس...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Error -->
+    <section class="teacher-dashboard-error hidden" id="pageError">
+      <div class="container">
+        <div class="dashboard-message-card">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <h1>حدث خطأ</h1>
+          <p id="errorMessage">لم نتمكن من تحميل البيانات.</p>
+
+          <a href="login.html" class="primary-btn">
+            تسجيل الدخول
+            <i class="fa-solid fa-arrow-left"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dashboard -->
+    <section class="teacher-dashboard-section hidden" id="dashboardSection">
+      <div class="container">
+
+        <div class="teacher-dashboard-hero">
+          <div>
+            <span class="eyebrow">لوحة تحكم المدرس</span>
+            <h1>
+              أهلًا يا
+              <span id="teacherName">مدرس</span>
+            </h1>
+            <p>
+              من هنا تقدر تضيف كورساتك، تضيف الدروس، وتتابع عدد الطلاب المشتركين في كل كورس.
+            </p>
+          </div>
+
+          <div class="teacher-dashboard-stats">
+            <div class="stat-card">
+              <i class="fa-solid fa-book-open"></i>
+              <span>عدد الكورسات</span>
+              <strong id="coursesCount">0</strong>
+            </div>
+
+            <div class="stat-card">
+              <i class="fa-solid fa-users"></i>
+              <span>إجمالي الطلاب</span>
+              <strong id="studentsCount">0</strong>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Courses -->
+    <section class="section teacher-dashboard-content hidden" id="myCourses">
+      <div class="container">
+
+        <div class="dashboard-grid">
+
+          <!-- My Courses -->
+          <div class="dashboard-panel courses-panel">
+            <div class="panel-header">
+              <div>
+                <span>كورساتي</span>
+                <h2>الكورسات الخاصة بك</h2>
+              </div>
+
+              <i class="fa-solid fa-layer-group"></i>
+            </div>
+
+            <div class="teacher-courses-list" id="teacherCoursesContainer">
+              <p class="loading-text">جاري تحميل الكورسات...</p>
+            </div>
+          </div>
+
+          <!-- Add Course -->
+          <div class="dashboard-panel form-panel" id="addCourse">
+            <div class="panel-header">
+              <div>
+                <span>إضافة</span>
+                <h2>إضافة كورس جديد</h2>
+              </div>
+
+              <i class="fa-solid fa-plus"></i>
+            </div>
+
+            <form id="addCourseForm" class="dashboard-form">
+
+              <div class="form-group">
+                <label for="courseTitle">عنوان الكورس</label>
+                <input type="text" id="courseTitle" placeholder="مثال: كورس الرياضيات كامل" required>
+              </div>
+
+              <div class="form-group">
+                <label for="courseDescription">وصف الكورس</label>
+                <textarea id="courseDescription" placeholder="اكتب وصف مختصر للكورس"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="courseSubject">اسم المادة</label>
+                <input type="text" id="courseSubject" placeholder="مثال: رياضيات" required>
+              </div>
+
+              <div class="form-group">
+                <label for="courseThumbnail">رابط صورة الكورس Thumbnail</label>
+                <input type="url" id="courseThumbnail" placeholder="https://example.com/image.jpg">
+              </div>
+
+              <div class="form-group">
+                <label for="coursePrice">السعر بالجنيه</label>
+                <input type="number" id="coursePrice" placeholder="مثال: 250" min="0" required>
+              </div>
+
+              <div class="form-group">
+                <label for="stageSelect">المرحلة</label>
+                <select id="stageSelect" required>
+                  <option value="">جاري تحميل المراحل...</option>
+                </select>
+              </div>
+
+              <div class="form-group hidden" id="trackGroup">
+                <label for="trackSelect">المسار</label>
+                <select id="trackSelect">
+                  <option value="">اختر المسار</option>
+                </select>
+              </div>
+
+              <div class="form-message hidden" id="courseFormMessage"></div>
+
+              <button type="submit" class="primary-btn dashboard-submit-btn" id="addCourseBtn">
+                <span>إضافة الكورس</span>
+                <i class="fa-solid fa-arrow-left"></i>
+              </button>
+
+            </form>
+          </div>
+
+          <!-- Add Lesson -->
+          <div class="dashboard-panel form-panel" id="addLesson">
+            <div class="panel-header">
+              <div>
+                <span>الدروس</span>
+                <h2>إضافة درس لكورس</h2>
+              </div>
+
+              <i class="fa-solid fa-video"></i>
+            </div>
+
+            <form id="addLessonForm" class="dashboard-form">
+
+              <div class="form-group">
+                <label for="lessonCourseSelect">اختر الكورس</label>
+                <select id="lessonCourseSelect" required>
+                  <option value="">اختر الكورس</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="lessonTitle">عنوان الدرس</label>
+                <input type="text" id="lessonTitle" placeholder="مثال: الدرس الأول - المقدمة" required>
+              </div>
+
+              <div class="form-group">
+                <label for="lessonDescription">وصف الدرس</label>
+                <textarea id="lessonDescription" placeholder="وصف بسيط للدرس"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="lessonYoutube">رابط فيديو YouTube</label>
+                <input type="url" id="lessonYoutube" placeholder="https://www.youtube.com/watch?v=...">
+              </div>
+
+              <div class="form-group">
+                <label for="lessonPdf">رابط ملف PDF</label>
+                <input type="url" id="lessonPdf" placeholder="https://example.com/file.pdf">
+              </div>
+
+              <div class="form-group">
+                <label for="lessonOrder">ترتيب الدرس</label>
+                <input type="number" id="lessonOrder" value="1" min="1" required>
+              </div>
+
+              <div class="form-message hidden" id="lessonFormMessage"></div>
+
+              <button type="submit" class="primary-btn dashboard-submit-btn" id="addLessonBtn">
+                <span>إضافة الدرس</span>
+                <i class="fa-solid fa-arrow-left"></i>
+              </button>
+
+            </form>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>© جميع الحقوق محفوظة - منصة البكالورينجية</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/auth-ui.js"></script>
+  <script src="assets/js/teacher-dashboard.js"></script>
+</body>
+</html>

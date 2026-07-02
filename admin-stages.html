@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>إدارة المراحل والمسارات - منصة البكالورينجية</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/admin-stages.css" />
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
+</head>
+
+<body>
+
+  <header class="site-header">
+    <div class="container header-content">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">ب</span>
+        <span>منصة البكالورينجية</span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="admin-dashboard.html">لوحة الأدمن</a>
+        <a href="#stagesPanel">المراحل</a>
+        <a href="#tracksPanel">المسارات</a>
+        <a href="index.html">عرض الموقع</a>
+      </nav>
+
+      <div class="auth-actions">
+        <button class="admin-logout-btn" id="logoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          خروج
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Loading -->
+    <section class="admin-stages-loading" id="pageLoading">
+      <div class="container">
+        <div class="admin-message-card">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <p>جاري تحميل إدارة المراحل والمسارات...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Error -->
+    <section class="admin-stages-error hidden" id="pageError">
+      <div class="container">
+        <div class="admin-message-card">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <h1>حدث خطأ</h1>
+          <p id="errorMessage">لم نتمكن من تحميل الصفحة.</p>
+
+          <a href="login.html" class="primary-btn">
+            تسجيل الدخول
+            <i class="fa-solid fa-arrow-left"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Page -->
+    <section class="admin-stages-section hidden" id="pageContent">
+      <div class="container">
+
+        <div class="admin-stages-hero">
+          <div>
+            <span class="eyebrow">إدارة الهيكل الدراسي</span>
+
+            <h1>المراحل والمسارات</h1>
+
+            <p>
+              من هنا تقدر تضيف وتعدل المراحل الدراسية، وتضيف المسارات الخاصة بأي مرحلة مثل تانية بكالوريا.
+            </p>
+          </div>
+
+          <div class="hero-mini-card">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>عدد المراحل</span>
+            <strong id="stagesCount">0</strong>
+          </div>
+        </div>
+
+        <div class="admin-stages-grid">
+
+          <!-- Add Stage -->
+          <div class="admin-panel" id="stagesPanel">
+            <div class="panel-header">
+              <div>
+                <span>المراحل</span>
+                <h2>إضافة مرحلة جديدة</h2>
+              </div>
+
+              <i class="fa-solid fa-school"></i>
+            </div>
+
+            <form class="admin-form" id="stageForm">
+              <input type="hidden" id="stageIdInput">
+
+              <div class="form-group">
+                <label for="stageNameInput">اسم المرحلة</label>
+                <input
+                  type="text"
+                  id="stageNameInput"
+                  placeholder="مثال: أولى بكالوريا"
+                  required
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="stageSlugInput">Slug المرحلة</label>
+                <input
+                  type="text"
+                  id="stageSlugInput"
+                  placeholder="مثال: first-baccalaureate"
+                  required
+                >
+                <small>
+                  مهم: تانية بكالوريا لازم يكون slug الخاص بها:
+                  second-baccalaureate
+                </small>
+              </div>
+
+              <div class="form-group">
+                <label for="stageOrderInput">ترتيب الظهور</label>
+                <input
+                  type="number"
+                  id="stageOrderInput"
+                  min="1"
+                  value="1"
+                  required
+                >
+              </div>
+
+              <label class="check-row">
+                <input type="checkbox" id="stageComingSoonInput">
+                <span>هذه المرحلة غير متاحة حاليًا</span>
+              </label>
+
+              <div class="form-message hidden" id="stageFormMessage"></div>
+
+              <div class="form-actions">
+                <button type="submit" class="primary-btn admin-submit-btn" id="saveStageBtn">
+                  <span>حفظ المرحلة</span>
+                  <i class="fa-solid fa-floppy-disk"></i>
+                </button>
+
+                <button type="button" class="secondary-btn admin-submit-btn" id="resetStageBtn">
+                  إلغاء التعديل
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Stages List -->
+          <div class="admin-panel large-panel">
+            <div class="panel-header">
+              <div>
+                <span>القائمة</span>
+                <h2>المراحل الحالية</h2>
+              </div>
+
+              <i class="fa-solid fa-list"></i>
+            </div>
+
+            <div class="admin-list" id="stagesList">
+              <p class="loading-text">جاري تحميل المراحل...</p>
+            </div>
+          </div>
+
+          <!-- Add Track -->
+          <div class="admin-panel" id="tracksPanel">
+            <div class="panel-header">
+              <div>
+                <span>المسارات</span>
+                <h2>إضافة مسار جديد</h2>
+              </div>
+
+              <i class="fa-solid fa-route"></i>
+            </div>
+
+            <form class="admin-form" id="trackForm">
+              <input type="hidden" id="trackIdInput">
+
+              <div class="form-group">
+                <label for="trackStageSelect">المرحلة التابعة للمسار</label>
+                <select id="trackStageSelect" required>
+                  <option value="">جاري تحميل المراحل...</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="trackNameInput">اسم المسار</label>
+                <input
+                  type="text"
+                  id="trackNameInput"
+                  placeholder="مثال: هندسة وعلوم الحاسب"
+                  required
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="trackSlugInput">Slug المسار</label>
+                <input
+                  type="text"
+                  id="trackSlugInput"
+                  placeholder="مثال: engineering-computer-science"
+                  required
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="trackOrderInput">ترتيب الظهور</label>
+                <input
+                  type="number"
+                  id="trackOrderInput"
+                  min="1"
+                  value="1"
+                  required
+                >
+              </div>
+
+              <div class="form-message hidden" id="trackFormMessage"></div>
+
+              <div class="form-actions">
+                <button type="submit" class="primary-btn admin-submit-btn" id="saveTrackBtn">
+                  <span>حفظ المسار</span>
+                  <i class="fa-solid fa-floppy-disk"></i>
+                </button>
+
+                <button type="button" class="secondary-btn admin-submit-btn" id="resetTrackBtn">
+                  إلغاء التعديل
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Tracks List -->
+          <div class="admin-panel large-panel">
+            <div class="panel-header">
+              <div>
+                <span>القائمة</span>
+                <h2>المسارات الحالية</h2>
+              </div>
+
+              <i class="fa-solid fa-list-check"></i>
+            </div>
+
+            <div class="admin-list" id="tracksList">
+              <p class="loading-text">جاري تحميل المسارات...</p>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>© جميع الحقوق محفوظة - منصة البكالورينجية</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/auth-ui.js"></script>
+  <script src="assets/js/admin-stages.js"></script>
+</body>
+</html>

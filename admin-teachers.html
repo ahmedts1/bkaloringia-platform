@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>إدارة المدرسين - منصة البكالورينجية</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/admin-teachers.css" />
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
+</head>
+
+<body>
+
+  <header class="site-header">
+    <div class="container header-content">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">ب</span>
+        <span>منصة البكالورينجية</span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="admin-dashboard.html">لوحة الأدمن</a>
+        <a href="admin-stages.html">المراحل والمسارات</a>
+        <a href="admin-teacher-subjects.html">مواد المدرسين</a>
+        <a href="admin-teacher-assignments.html">ربط المدرسين</a>
+        <a href="index.html">عرض الموقع</a>
+      </nav>
+
+     <div class="auth-actions" id="authActions">
+  <a href="login.html" class="login-btn">تسجيل الدخول</a>
+  <a href="register.html" class="primary-btn small-header-btn">إنشاء حساب</a>
+</div>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="admin-teachers-loading" id="pageLoading">
+      <div class="container">
+        <div class="message-card">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <p>جاري تحميل إدارة المدرسين...</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-teachers-error hidden" id="pageError">
+      <div class="container">
+        <div class="message-card">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <h1>حدث خطأ</h1>
+          <p id="errorMessage">لم نتمكن من تحميل الصفحة.</p>
+
+          <a href="login.html" class="primary-btn">
+            تسجيل الدخول
+            <i class="fa-solid fa-arrow-left"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-teachers-section hidden" id="pageContent">
+      <div class="container">
+
+        <div class="admin-teachers-hero">
+          <div>
+            <span class="eyebrow">إدارة المدرسين</span>
+            <h1>المدرسين</h1>
+            <p>
+              من هنا تقدر تضيف وتعدل وتحذف المدرسين، وترفع صورة المدرس من الجهاز، وتربطه بحساب تسجيل دخول.
+            </p>
+          </div>
+
+          <div class="hero-mini-card">
+            <i class="fa-solid fa-chalkboard-user"></i>
+            <span>عدد المدرسين</span>
+            <strong id="teachersCount">0</strong>
+          </div>
+        </div>
+
+        <div class="admin-teachers-grid">
+
+          <div class="admin-panel" id="teacherFormPanel">
+            <div class="panel-header">
+              <div>
+                <span>بيانات المدرس</span>
+                <h2 id="formTitle">إضافة مدرس جديد</h2>
+              </div>
+
+              <i class="fa-solid fa-user-plus"></i>
+            </div>
+
+            <form class="admin-form" id="teacherForm">
+              <input type="hidden" id="teacherIdInput">
+
+              <div class="form-group">
+                <label for="teacherNameInput">اسم المدرس</label>
+                <input
+                  type="text"
+                  id="teacherNameInput"
+                  placeholder="مثال: أ/ أحمد محمد"
+                  required
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="teacherWhatsappInput">رقم واتساب المدرس</label>
+                <input
+                  type="tel"
+                  id="teacherWhatsappInput"
+                  placeholder="مثال: 201000000000"
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="teacherUserIdInput">Auth User ID</label>
+                <input
+                  type="text"
+                  id="teacherUserIdInput"
+                  placeholder="ضع هنا id حساب المدرس من Authentication > Users"
+                >
+                <small>
+                  هذا الحقل اختياري، لكنه مهم لو المدرس سيدخل لوحة المدرس.
+                </small>
+              </div>
+
+              <div class="form-group">
+                <label for="teacherImageInput">صورة المدرس من الجهاز</label>
+                <input
+                  type="file"
+                  id="teacherImageInput"
+                  accept="image/png, image/jpeg, image/webp"
+                >
+                <small>
+                  الصيغ المسموحة: JPG, PNG, WEBP. الحد الأقصى 5MB.
+                </small>
+              </div>
+
+              <div class="current-file-box hidden" id="currentImageBox">
+                <span>الصورة الحالية:</span>
+                <a href="#" target="_blank" id="currentImageLink">عرض الصورة</a>
+              </div>
+
+              <div class="form-message hidden" id="teacherFormMessage"></div>
+
+              <div class="form-actions">
+                <button type="submit" class="primary-btn admin-submit-btn" id="saveTeacherBtn">
+                  <span>حفظ المدرس</span>
+                  <i class="fa-solid fa-floppy-disk"></i>
+                </button>
+
+                <button type="button" class="secondary-btn admin-submit-btn" id="resetTeacherBtn">
+                  إلغاء التعديل
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="admin-panel large-panel">
+            <div class="panel-header">
+              <div>
+                <span>القائمة</span>
+                <h2>قائمة المدرسين</h2>
+              </div>
+
+              <i class="fa-solid fa-list"></i>
+            </div>
+
+            <div class="admin-list" id="teachersList">
+              <p class="loading-text">جاري تحميل المدرسين...</p>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>© جميع الحقوق محفوظة - منصة البكالورينجية</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/auth-ui.js"></script>
+  <script src="assets/js/admin-teachers.js"></script>
+</body>
+</html>

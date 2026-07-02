@@ -160,12 +160,9 @@ async function loadStudents() {
       phone,
       governorate,
       role,
-      stages (
-        name
-      ),
-      tracks (
-        name
-      )
+      stage_id,
+      track_id,
+      created_at
     `)
     .eq("role", "student")
     .order("created_at", { ascending: false });

@@ -191,36 +191,20 @@ async function loadStudents() {
 
   const { data, error } = await supabaseClient
     .from("profiles")
-    .select(`
-      id,
-      full_name,
-      phone,
-      governorate,
-      parent_name,
-      parent_phone,
-      email,
-      role,
-      stage_id,
-      track_id,
-      created_at,
-      stages (
-        name
-      ),
-      tracks (
-        name
-      )
-    `)
-    .eq("role", "student")
-    .order("created_at", { ascending: false });
+    .select("*")
+    .eq("role", "student");
 
   if (error) {
-    console.log("Students error:", error);
+    console.log("Students error full:", error);
     studentsList.innerHTML = `<p class="empty-text">حدث خطأ أثناء تحميل الطلاب.</p>`;
     return;
   }
 
   studentsData = data || [];
-  studentsCount.textContent = studentsData.length;
+
+  if (studentsCount) {
+    studentsCount.textContent = studentsData.length;
+  }
 
   renderStudents();
 }

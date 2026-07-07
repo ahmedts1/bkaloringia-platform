@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>إدارة الاختبارات - منصة البكالورينجية</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/admin-dashboard.css" />
+  <link rel="stylesheet" href="assets/css/admin-courses.css" />
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
+
+  <style>
+    .admin-quizzes-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .quiz-item {
+      display: grid;
+      gap: 12px;
+      padding: 16px;
+      border-radius: 24px;
+      background: #f8fcff;
+      border: 1px solid rgba(217, 237, 249, 0.95);
+    }
+
+    .quiz-item h3 {
+      margin: 0;
+      color: var(--blue-dark);
+      font-size: 20px;
+      line-height: 1.5;
+    }
+
+    .quiz-item p {
+      margin: 0;
+      color: var(--muted);
+      font-weight: 700;
+      line-height: 1.8;
+    }
+
+    .quiz-tags,
+    .quiz-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .quiz-tags span {
+      display: inline-flex;
+      padding: 6px 10px;
+      border-radius: 999px;
+      color: var(--blue);
+      background: var(--sky-soft);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    @media (max-width: 1100px) {
+      .admin-quizzes-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="site-header">
+    <div class="container header-content">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">ب</span>
+        <span>منصة البكالورينجية</span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="admin-dashboard.html">لوحة الأدمن</a>
+        <a href="admin-teachers.html">المدرسين</a>
+        <a href="admin-courses.html">الكورسات</a>
+        <a href="admin-quizzes.html">الاختبارات</a>
+        <a href="admin-students.html">الطلاب</a>
+        <a href="admin-stages.html">المراحل والمسارات</a>
+        <a href="admin-teacher-subjects.html">مواد المدرسين</a>
+        <a href="admin-teacher-assignments.html">ربط المدرسين</a>
+        <a href="index.html">عرض الموقع</a>
+      </nav>
+
+      <div class="auth-actions">
+        <button class="admin-logout-btn" id="logoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          خروج
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="admin-loading-section" id="pageLoading">
+      <div class="container">
+        <div class="admin-message-card">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <p>جاري تحميل إدارة الاختبارات...</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-error-section hidden" id="pageError">
+      <div class="container">
+        <div class="admin-message-card">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <h1>حدث خطأ</h1>
+          <p id="errorMessage">لم نتمكن من تحميل الصفحة.</p>
+
+          <a href="login.html" class="primary-btn">
+            تسجيل الدخول
+            <i class="fa-solid fa-arrow-left"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-dashboard-section hidden" id="pageContent">
+      <div class="container">
+
+        <div class="admin-hero">
+          <div>
+            <span class="eyebrow">إدارة الاختبارات</span>
+            <h1>الاختبارات</h1>
+            <p>
+              من هنا تقدر تضيف اختبار جديد وتربطه بكورس أو درس محدد، وتتحكم في حالة ظهوره للطلاب.
+            </p>
+          </div>
+
+          <div class="admin-stats-grid">
+            <div class="admin-stat-card">
+              <i class="fa-solid fa-circle-question"></i>
+              <span>عدد الاختبارات</span>
+              <strong id="quizzesCount">0</strong>
+            </div>
+
+            <div class="admin-stat-card">
+              <i class="fa-solid fa-book-open"></i>
+              <span>عدد الكورسات</span>
+              <strong id="coursesCount">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-quizzes-grid" style="margin-top: 28px;">
+
+          <div class="admin-panel">
+            <div class="panel-header">
+              <div>
+                <span>بيانات الاختبار</span>
+                <h2 id="formTitle">إضافة اختبار جديد</h2>
+              </div>
+              <i class="fa-solid fa-plus"></i>
+            </div>
+
+            <form class="admin-form" id="quizForm">
+              <input type="hidden" id="quizIdInput">
+
+              <div class="form-group">
+                <label for="courseSelect">اختر الكورس</label>
+                <select id="courseSelect" required>
+                  <option value="">جاري تحميل الكورسات...</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="lessonSelect">اختر الدرس، اختياري</label>
+                <select id="lessonSelect">
+                  <option value="">اختر الكورس أولًا</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="quizTitleInput">عنوان الاختبار</label>
+                <input type="text" id="quizTitleInput" placeholder="مثال: اختبار الدرس الأول" required>
+              </div>
+
+              <div class="form-group">
+                <label for="quizDescriptionInput">وصف الاختبار</label>
+                <textarea id="quizDescriptionInput" placeholder="اكتب وصف بسيط للاختبار"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="quizDurationInput">مدة الاختبار بالدقائق</label>
+                <input type="number" id="quizDurationInput" min="1" placeholder="مثال: 30">
+              </div>
+
+              <label class="check-row">
+                <input type="checkbox" id="isActiveInput" checked>
+                <span>الاختبار مفعل للطلاب</span>
+              </label>
+
+              <div class="form-message hidden" id="quizFormMessage"></div>
+
+              <div class="form-actions">
+                <button type="submit" class="primary-btn admin-submit-btn" id="saveQuizBtn">
+                  <span>حفظ الاختبار</span>
+                  <i class="fa-solid fa-floppy-disk"></i>
+                </button>
+
+                <button type="button" class="secondary-btn admin-submit-btn" id="resetQuizBtn">
+                  إلغاء التعديل
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="admin-panel large-panel">
+            <div class="panel-header">
+              <div>
+                <span>القائمة</span>
+                <h2>كل الاختبارات</h2>
+              </div>
+              <i class="fa-solid fa-list"></i>
+            </div>
+
+            <div class="admin-list" id="quizzesList">
+              <p class="loading-text">جاري تحميل الاختبارات...</p>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>© جميع الحقوق محفوظة - منصة البكالورينجية</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/auth-ui.js"></script>
+  <script src="assets/js/admin-quizzes.js"></script>
+</body>
+</html>

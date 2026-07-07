@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>حل الاختبار - منصة البكالورينجية</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/admin-dashboard.css" />
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
+
+  <style>
+    .quiz-attempt-section {
+      padding: 54px 0;
+      background: linear-gradient(180deg, rgba(232, 248, 255, 0.72), rgba(246, 251, 255, 0.95));
+      min-height: 70vh;
+    }
+
+    .quiz-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .quiz-meta span {
+      display: inline-flex;
+      padding: 7px 12px;
+      border-radius: 999px;
+      color: var(--blue);
+      background: var(--sky-soft);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .attempt-question {
+      padding: 18px;
+      border-radius: 24px;
+      background: #f8fcff;
+      border: 1px solid rgba(217, 237, 249, 0.95);
+      margin-bottom: 16px;
+    }
+
+    .attempt-question h3 {
+      margin: 0 0 16px;
+      color: var(--blue-dark);
+      line-height: 1.8;
+    }
+
+    .attempt-option {
+      display: block;
+      margin-bottom: 10px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: white;
+      border: 1px solid rgba(217, 237, 249, 0.95);
+      color: var(--text);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .attempt-option input {
+      margin-left: 8px;
+    }
+
+    .result-box {
+      text-align: center;
+      padding: 26px;
+      border-radius: 26px;
+      background: #ecfdf3;
+      border: 1px solid #abefc6;
+      color: #067647;
+      font-weight: 900;
+    }
+
+    .result-box h2 {
+      margin: 0 0 12px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="site-header">
+    <div class="container header-content">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">ب</span>
+        <span>منصة البكالورينجية</span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="index.html">الرئيسية</a>
+        <a href="student-profile.html">حسابي</a>
+        <a href="index.html#courses">الكورسات</a>
+      </nav>
+
+      <div class="auth-actions" id="authActions"></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="quiz-attempt-section">
+      <div class="container">
+
+        <div class="admin-panel">
+          <div class="panel-header">
+            <div>
+              <span>حل الاختبار</span>
+              <h2 id="quizTitle">جاري تحميل الاختبار...</h2>
+            </div>
+            <i class="fa-solid fa-circle-question"></i>
+          </div>
+
+          <p id="quizDescription" style="color: var(--muted); font-weight: 700; line-height: 1.9;"></p>
+
+          <div class="quiz-meta">
+            <span id="quizDuration">المدة: --</span>
+            <span id="quizDegree">الدرجة: --</span>
+            <span id="questionsCount">الأسئلة: --</span>
+          </div>
+        </div>
+
+        <div class="admin-panel" style="margin-top: 22px;">
+          <form id="attemptForm">
+            <div id="questionsContainer">
+              <p class="loading-text">جاري تحميل الأسئلة...</p>
+            </div>
+
+            <button type="submit" class="primary-btn admin-submit-btn" id="submitBtn">
+              <span>إرسال الإجابات</span>
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </form>
+
+          <div id="resultContainer"></div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>© جميع الحقوق محفوظة - منصة البكالورينجية</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/auth-ui.js"></script>
+  <script src="assets/js/quiz-attempt.js"></script>
+</body>
+</html>

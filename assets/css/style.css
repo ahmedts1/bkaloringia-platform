@@ -1156,3 +1156,70 @@ img {
     font-size: 13px;
   }
 }
+
+/* ================= Subjects Cards ================= */
+
+.subject-card {
+  position: relative;
+  min-height: 230px;
+  padding: 26px 22px;
+  border-radius: 30px;
+  background:
+    radial-gradient(circle at top right, rgba(33, 167, 223, 0.15), transparent 38%),
+    linear-gradient(180deg, #ffffff, #f8fcff);
+  border: 1px solid rgba(217, 237, 249, 0.95);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  overflow: hidden;
+  transition: 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 14px;
+}
+
+.subject-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 50%;
+  transform: translateX(50%);
+  width: 70%;
+  height: 5px;
+  border-radius: 0 0 999px 999px;
+  background: linear-gradient(90deg, var(--blue), var(--sky));
+}
+
+.subject-card:hover,
+.subject-card.active {
+  transform: translateY(-7px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(33, 167, 223, 0.45);
+}
+
+.subject-card-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: linear-gradient(135deg, var(--blue), var(--sky));
+  font-size: 24px;
+  box-shadow: 0 14px 28px rgba(33, 167, 223, 0.22);
+}
+
+.subject-card h3 {
+  margin: 0;
+  color: var(--blue-dark);
+  font-size: 24px;
+  line-height: 1.45;
+}
+
+.subject-card p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.8;
+  font-weight: 700;
+}

@@ -31,17 +31,17 @@
         <span>منصة البكالورينجية</span>
       </a>
 
-    <nav class="main-nav">
-  <a href="admin-dashboard.html">لوحة الأدمن</a>
-  <a href="admin-teachers.html">المدرسين</a>
-  <a href="admin-courses.html">الكورسات</a>
-  <a href="admin-quizzes.html">الاختبارات</a>
-  <a href="admin-students.html">الطلاب</a>
-  <a href="admin-stages.html">المراحل والمسارات</a>
-  <a href="admin-teacher-subjects.html">مواد المدرسين</a>
-  <a href="admin-teacher-assignments.html">ربط المدرسين</a>
-  <a href="index.html">عرض الموقع</a>
-</nav>
+      <nav class="main-nav">
+        <a href="admin-dashboard.html">لوحة الأدمن</a>
+        <a href="admin-teachers.html">المدرسين</a>
+        <a href="admin-courses.html">الكورسات</a>
+        <a href="admin-quizzes.html">الاختبارات</a>
+        <a href="admin-students.html">الطلاب</a>
+        <a href="admin-stages.html">المراحل والمسارات</a>
+        <a href="admin-teacher-subjects.html">مواد المدرسين</a>
+        <a href="admin-teacher-assignments.html">ربط المدرسين</a>
+        <a href="index.html">عرض الموقع</a>
+      </nav>
 
       <div class="auth-actions">
         <button class="admin-logout-btn" id="logoutBtn">
@@ -54,7 +54,6 @@
 
   <main>
 
-    <!-- Loading -->
     <section class="admin-subjects-loading" id="pageLoading">
       <div class="container">
         <div class="admin-message-card">
@@ -64,7 +63,6 @@
       </div>
     </section>
 
-    <!-- Error -->
     <section class="admin-subjects-error hidden" id="pageError">
       <div class="container">
         <div class="admin-message-card">
@@ -80,16 +78,15 @@
       </div>
     </section>
 
-    <!-- Page -->
     <section class="admin-subjects-section hidden" id="pageContent">
       <div class="container">
 
         <div class="admin-subjects-hero">
           <div>
-            <span class="eyebrow">إدارة المدرسين</span>
-            <h1>مواد المدرسين</h1>
+            <span class="eyebrow">إدارة المواد</span>
+            <h1>المواد وربطها بالمدرسين</h1>
             <p>
-              من هنا تقدر تضيف مادة أو أكثر لكل مدرس. المواد دي هتظهر في كارت المدرس في الصفحة الرئيسية وبروفايل المدرس.
+              من هنا تقدر تضيف مواد المنصة، تضيف صورة لكل مادة، تحدد المرحلة والمسارات، وبعدها تربط المدرسين بالمواد.
             </p>
           </div>
 
@@ -102,15 +99,91 @@
 
         <div class="admin-subjects-grid">
 
-          <!-- Add / Edit Subject -->
+          <div class="admin-panel" id="platformSubjectPanel">
+            <div class="panel-header">
+              <div>
+                <span>مواد المنصة</span>
+                <h2 id="platformSubjectFormTitle">إضافة مادة جديدة</h2>
+              </div>
+
+              <i class="fa-solid fa-book-open-reader"></i>
+            </div>
+
+            <form class="admin-form" id="platformSubjectForm">
+              <input type="hidden" id="platformSubjectIdInput">
+
+              <div class="form-group">
+                <label for="platformSubjectNameInput">اسم المادة</label>
+                <input
+                  type="text"
+                  id="platformSubjectNameInput"
+                  placeholder="مثال: رياضيات"
+                  required
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="platformSubjectImageInput">صورة المادة، اختياري</label>
+                <input
+                  type="file"
+                  id="platformSubjectImageInput"
+                  accept="image/png, image/jpeg, image/webp"
+                >
+                <small>يفضل صورة واضحة بصيغة JPG أو PNG أو WEBP، بحد أقصى 5MB.</small>
+              </div>
+
+              <div class="current-file-box hidden" id="currentPlatformSubjectImageBox">
+                <span>الصورة الحالية:</span>
+                <a href="#" target="_blank" id="currentPlatformSubjectImageLink">عرض الصورة</a>
+              </div>
+
+              <div class="form-group">
+                <label for="platformSubjectStageSelect">المرحلة المرتبطة بالمادة</label>
+                <select id="platformSubjectStageSelect" required>
+                  <option value="">جاري تحميل المراحل...</option>
+                </select>
+                <small>اختار المرحلة، ولو لها مسارات حدد مسار أو أكثر من القائمة التالية.</small>
+              </div>
+
+              <div class="form-group hidden" id="platformSubjectTracksGroup">
+                <label>المسارات المرتبطة بالمادة</label>
+                <div class="multi-check-list" id="platformSubjectTracksList"></div>
+                <small>يمكن اختيار أكثر من مسار. لو المرحلة بدون مسارات، سيتم ربط المادة بالمرحلة مباشرة.</small>
+              </div>
+
+              <div class="form-group">
+                <label for="platformSubjectOrderInput">ترتيب الظهور</label>
+                <input type="number" id="platformSubjectOrderInput" min="1" value="1">
+              </div>
+
+              <label class="checkbox-field">
+                <input type="checkbox" id="platformSubjectActiveInput" checked>
+                <span>المادة مفعلة وتظهر للطلاب</span>
+              </label>
+
+              <div class="form-message hidden" id="platformSubjectFormMessage"></div>
+
+              <div class="form-actions">
+                <button type="submit" class="primary-btn admin-submit-btn" id="savePlatformSubjectBtn">
+                  <span>حفظ المادة</span>
+                  <i class="fa-solid fa-floppy-disk"></i>
+                </button>
+
+                <button type="button" class="secondary-btn admin-submit-btn" id="resetPlatformSubjectBtn">
+                  إلغاء التعديل
+                </button>
+              </div>
+            </form>
+          </div>
+
           <div class="admin-panel" id="subjectsPanel">
             <div class="panel-header">
               <div>
-                <span>المواد</span>
-                <h2>إضافة مادة لمدرس</h2>
+                <span>مواد المدرسين</span>
+                <h2 id="teacherSubjectFormTitle">ربط مدرس بمادة</h2>
               </div>
 
-              <i class="fa-solid fa-book-open"></i>
+              <i class="fa-solid fa-chalkboard-user"></i>
             </div>
 
             <form class="admin-form" id="subjectForm">
@@ -124,20 +197,17 @@
               </div>
 
               <div class="form-group">
-                <label for="subjectNameInput">اسم المادة</label>
-                <input
-                  type="text"
-                  id="subjectNameInput"
-                  placeholder="مثال: رياضيات"
-                  required
-                >
+                <label for="subjectSelect">اختر المادة</label>
+                <select id="subjectSelect" required>
+                  <option value="">جاري تحميل المواد...</option>
+                </select>
               </div>
 
               <div class="form-message hidden" id="subjectFormMessage"></div>
 
               <div class="form-actions">
                 <button type="submit" class="primary-btn admin-submit-btn" id="saveSubjectBtn">
-                  <span>حفظ المادة</span>
+                  <span>حفظ الربط</span>
                   <i class="fa-solid fa-floppy-disk"></i>
                 </button>
 
@@ -148,12 +218,26 @@
             </form>
           </div>
 
-          <!-- Subjects List -->
+          <div class="admin-panel large-panel" id="platformSubjectsListPanel">
+            <div class="panel-header">
+              <div>
+                <span>القائمة</span>
+                <h2>مواد المنصة</h2>
+              </div>
+
+              <i class="fa-solid fa-layer-group"></i>
+            </div>
+
+            <div class="admin-list" id="platformSubjectsList">
+              <p class="loading-text">جاري تحميل مواد المنصة...</p>
+            </div>
+          </div>
+
           <div class="admin-panel large-panel" id="subjectsListPanel">
             <div class="panel-header">
               <div>
                 <span>القائمة</span>
-                <h2>مواد المدرسين الحالية</h2>
+                <h2>ربط المدرسين بالمواد</h2>
               </div>
 
               <i class="fa-solid fa-list-check"></i>
@@ -167,7 +251,7 @@
             </div>
 
             <div class="admin-list" id="subjectsList">
-              <p class="loading-text">جاري تحميل المواد...</p>
+              <p class="loading-text">جاري تحميل ربط المواد...</p>
             </div>
           </div>
 

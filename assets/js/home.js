@@ -15,6 +15,8 @@ const featuredCoursesContainer = document.getElementById("featuredCoursesContain
 
 let selectedStageId = null;
 let selectedTrackId = null;
+let selectedStageName = "";
+let selectedTrackName = "";
 
 document.addEventListener("DOMContentLoaded", async () => {
   await loadPlatformSettings();
@@ -41,10 +43,10 @@ async function loadPlatformSettings() {
     "منصة تعليمية تساعد طلاب البكالوريا على الوصول لأفضل المدرسين والكورسات بسهولة.";
 
   if (data.hero_image_url && data.hero_image_url.trim() !== "") {
-  heroImageEl.src = data.hero_image_url;
-} else {
-  heroImageEl.src = "assets/images/hero-image.png.png";
-}
+    heroImageEl.src = data.hero_image_url;
+  } else {
+    heroImageEl.src = "assets/images/hero-image.png.png";
+  }
 
   socialLinksEl.innerHTML = `
     <a href="${safeUrl(data.facebook_url)}" aria-label="Facebook" target="_blank">
@@ -100,14 +102,14 @@ async function loadStages() {
     card.dataset.slug = stage.slug;
 
     card.innerHTML = `
-      <h3>${stage.name}</h3>
+      <h3>${escapeHtml(stage.name || "مرحلة بدون اسم")}</h3>
       <p>
         ${
           stage.is_coming_soon
             ? "هذه المرحلة سيتم فتحها قريبًا."
             : stage.slug === "second-baccalaureate"
               ? "اضغط لعرض المسارات."
-              : "اضغط لعرض المدرسين."
+              : "اضغط لعرض المواد."
         }
       </p>
     `;
@@ -121,6 +123,8 @@ async function loadStages() {
 
       selectedStageId = stage.id;
       selectedTrackId = null;
+      selectedStageName = stage.name || "";
+      selectedTrackName = "";
 
       comingSoonMessage.classList.add("hidden");
       tracksBox.classList.add("hidden");
@@ -130,7 +134,7 @@ async function loadStages() {
 
       if (stage.is_coming_soon) {
         comingSoonMessage.classList.remove("hidden");
-        teachersTitle.textContent = "المدرسين المتاحين";
+        teachersTitle.textContent = "المواد المتاحة";
         teachersContainer.innerHTML = `<p class="empty-text">هذه المرحلة ستكون متاحة العام القادم.</p>`;
         scrollToTeachers();
         return;
@@ -139,12 +143,12 @@ async function loadStages() {
       if (stage.slug === "second-baccalaureate") {
         await loadTracks(stage.id);
         teachersTitle.textContent = "اختر المسار أولًا";
-        teachersContainer.innerHTML = `<p class="empty-text">اختر مسارًا لعرض المدرسين.</p>`;
+        teachersContainer.innerHTML = `<p class="empty-text">اختر مسارًا لعرض المواد.</p>`;
         return;
       }
 
-      teachersTitle.textContent = `مدرسين ${stage.name}`;
-      await loadTeachers(stage.id, null);
+      teachersTitle.textContent = `مواد ${stage.name}`;
+      await loadSubjectsForSelection(stage.id, null);
       scrollToTeachers();
     });
 
@@ -182,8 +186,8 @@ async function loadTracks(stageId) {
 
     card.innerHTML = `
       <div class="track-info">
-        <h3>${track.name}</h3>
-        <p>اضغط لعرض المدرسين المتاحين في هذا المسار.</p>
+        <h3>${escapeHtml(track.name || "مسار بدون اسم")}</h3>
+        <p>اضغط لعرض المواد المتاحة في هذا المسار.</p>
       </div>
     `;
 
@@ -195,9 +199,11 @@ async function loadTracks(stageId) {
       card.classList.add("active");
 
       selectedTrackId = track.id;
-      teachersTitle.textContent = `مدرسين ${track.name}`;
+      selectedTrackName = track.name || "";
 
-      await loadTeachers(selectedStageId, selectedTrackId);
+      teachersTitle.textContent = `مواد ${track.name}`;
+
+      await loadSubjectsForSelection(selectedStageId, selectedTrackId);
       scrollToTeachers();
     });
 
@@ -205,22 +211,21 @@ async function loadTracks(stageId) {
   });
 }
 
-async function loadTeachers(stageId, trackId) {
-  teachersContainer.innerHTML = `<p class="loading-text">جاري تحميل المدرسين...</p>`;
+async function loadSubjectsForSelection(stageId, trackId) {
+  teachersContainer.innerHTML = `<p class="loading-text">جاري تحميل المواد...</p>`;
 
   let query = supabaseClient
-    .from("teacher_stage_tracks")
+    .from("subject_stage_tracks")
     .select(`
-      teacher_id,
+      id,
       stage_id,
       track_id,
-      teachers (
+      subjects (
         id,
         name,
         image_url,
-        teacher_subjects (
-          subject_name
-        )
+        sort_order,
+        is_active
       )
     `)
     .eq("stage_id", stageId);
@@ -234,41 +239,131 @@ async function loadTeachers(stageId, trackId) {
   const { data, error } = await query;
 
   if (error) {
-    console.log("Teachers error:", error);
-    teachersContainer.innerHTML = `<p class="empty-text">حدث خطأ أثناء تحميل المدرسين.</p>`;
+    console.log("Subjects by stage/track error:", error);
+    teachersContainer.innerHTML = `<p class="empty-text">حدث خطأ أثناء تحميل المواد.</p>`;
     return;
   }
 
-  if (!data || data.length === 0) {
-    teachersContainer.innerHTML = `<p class="empty-text">لا يوجد مدرسين متاحين حاليًا لهذا الاختيار.</p>`;
+  const subjectsMap = new Map();
+
+  (data || []).forEach((row) => {
+    const subject = row.subjects;
+    if (!subject || subject.is_active === false) return;
+
+    if (!subjectsMap.has(subject.id)) {
+      subjectsMap.set(subject.id, {
+        id: subject.id,
+        name: subject.name || "مادة بدون اسم",
+        image_url: subject.image_url || "",
+        sort_order: subject.sort_order || 999
+      });
+    }
+  });
+
+  const subjects = Array.from(subjectsMap.values()).sort((a, b) => {
+    return Number(a.sort_order || 999) - Number(b.sort_order || 999);
+  });
+
+  if (subjects.length === 0) {
+    teachersContainer.innerHTML = `<p class="empty-text">لا توجد مواد مضافة لهذا الاختيار حاليًا.</p>`;
     return;
   }
 
   teachersContainer.innerHTML = "";
 
-  data.forEach((item) => {
-    const teacher = item.teachers;
+  subjects.forEach((subject) => {
+    const card = document.createElement("div");
+    card.className = "subject-card";
 
-    if (!teacher) return;
+    const subjectImage = subject.image_url || "https://placehold.co/600x400/e2f3ff/1769aa?text=Subject";
 
-    const subjects = teacher.teacher_subjects || [];
+    card.innerHTML = `
+      <div class="subject-card-image">
+        <img src="${escapeHtml(subjectImage)}" alt="${escapeHtml(subject.name)}">
+      </div>
 
-    const subjectText = subjects.length
-      ? subjects.map((s) => s.subject_name).join(" - ")
-      : "مادة غير محددة";
+      <div class="subject-card-content">
+        <h3>${escapeHtml(subject.name)}</h3>
+        <p>اضغط لعرض المدرسين المرتبطين بالمادة.</p>
+      </div>
+    `;
 
+    card.addEventListener("click", async () => {
+      document.querySelectorAll(".subject-card").forEach((el) => {
+        el.classList.remove("active");
+      });
+
+      card.classList.add("active");
+
+      teachersTitle.textContent = `مدرسين مادة ${subject.name}`;
+      await loadTeachersBySubject(subject.id, subject.name);
+      scrollToTeachers();
+    });
+
+    teachersContainer.appendChild(card);
+  });
+}
+
+async function loadTeachersBySubject(subjectId, subjectName) {
+  teachersContainer.innerHTML = `<p class="loading-text">جاري تحميل المدرسين...</p>`;
+
+  const { data, error } = await supabaseClient
+    .from("teacher_subjects")
+    .select(`
+      id,
+      teacher_id,
+      subject_id,
+      subject_name,
+      teachers (
+        id,
+        name,
+        image_url
+      )
+    `)
+    .eq("subject_id", subjectId);
+
+  if (error) {
+    console.log("Teachers by subject error:", error);
+    teachersContainer.innerHTML = `<p class="empty-text">حدث خطأ أثناء تحميل المدرسين.</p>`;
+    return;
+  }
+
+  const teachersMap = new Map();
+
+  (data || []).forEach((row) => {
+    const teacher = row.teachers;
+    if (!teacher || teachersMap.has(teacher.id)) return;
+
+    teachersMap.set(teacher.id, {
+      id: teacher.id,
+      name: teacher.name,
+      image_url: teacher.image_url,
+      subject_name: subjectName || row.subject_name
+    });
+  });
+
+  const teachers = Array.from(teachersMap.values());
+
+  if (teachers.length === 0) {
+    teachersContainer.innerHTML = `<p class="empty-text">لا يوجد مدرسين مرتبطين بهذه المادة حتى الآن.</p>`;
+    return;
+  }
+
+  teachersContainer.innerHTML = "";
+
+  teachers.forEach((teacher) => {
     const card = document.createElement("div");
     card.className = "teacher-card";
 
     card.innerHTML = `
       <img
         src="${teacher.image_url || "https://placehold.co/400x400/e2f3ff/1769aa?text=Teacher"}"
-        alt="${teacher.name}"
+        alt="${escapeHtml(teacher.name || "مدرس")}"
       >
 
-      <h3>${teacher.name}</h3>
+      <h3>${escapeHtml(teacher.name || "مدرس بدون اسم")}</h3>
 
-      <span class="subject-badge">${subjectText}</span>
+      <span class="subject-badge">${escapeHtml(teacher.subject_name || "مادة غير محددة")}</span>
     `;
 
     card.addEventListener("click", () => {
@@ -288,10 +383,14 @@ async function loadFeaturedCourses() {
       id,
       title,
       description,
+      subject_id,
       subject_name,
       thumbnail_url,
       price,
       featured_order,
+      subjects (
+        name
+      ),
       teachers (
         name
       )
@@ -316,21 +415,22 @@ async function loadFeaturedCourses() {
   data.forEach((course) => {
     const card = document.createElement("div");
     card.className = "course-card";
+    const subjectName = course.subjects?.name || course.subject_name || "كورس";
 
     card.innerHTML = `
       <img
         src="${course.thumbnail_url || "https://placehold.co/1280x720/e2f3ff/1769aa?text=Course"}"
-        alt="${course.title}"
+        alt="${escapeHtml(course.title || "كورس")}"
       >
 
       <div class="course-content">
-        <h3>${course.title}</h3>
+        <h3>${escapeHtml(course.title || "كورس بدون عنوان")}</h3>
 
-        <p>${course.description || "لا يوجد وصف متاح حاليًا."}</p>
+        <p>${escapeHtml(course.description || "لا يوجد وصف متاح حاليًا.")}</p>
 
         <div class="course-meta">
-          <span class="subject">${course.subject_name || "كورس"}</span>
-          <span class="price">${Number(course.price).toFixed(0)} جنيه</span>
+          <span class="subject">${escapeHtml(subjectName)}</span>
+          <span class="price">${Number(course.price || 0).toFixed(0)} جنيه</span>
         </div>
       </div>
     `;
@@ -366,4 +466,13 @@ function scrollToTeachers() {
       block: "start",
     });
   }, 250);
+}
+
+function escapeHtml(value) {
+  return String(value || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
 }

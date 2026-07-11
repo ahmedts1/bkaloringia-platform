@@ -42,6 +42,7 @@ let currentProfile = null;
 let teachersData = [];
 let stagesData = [];
 let tracksData = [];
+let subjectsData = [];
 let coursesData = [];
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -93,7 +94,8 @@ async function initPage() {
   await Promise.all([
     loadTeachers(),
     loadStages(),
-    loadTracks()
+    loadTracks(),
+    loadSubjects()
   ]);
 
   await loadCourses();
@@ -241,6 +243,47 @@ function handleStageChange(stageId, selectedTrackId) {
   }
 }
 
+async function loadSubjects() {
+  courseSubjectInput.innerHTML = `<option value="">جاري تحميل المواد...</option>`;
+
+  const { data, error } = await supabaseClient
+    .from("subjects")
+    .select("id, name, is_active, sort_order")
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    console.log("Subjects error:", error);
+    subjectsData = [];
+    courseSubjectInput.innerHTML = `<option value="">حدث خطأ أثناء تحميل المواد</option>`;
+    return;
+  }
+
+  subjectsData = data || [];
+  fillSubjectSelect();
+}
+
+function fillSubjectSelect(selectedSubjectId = null) {
+  courseSubjectInput.innerHTML = `<option value="">اختر المادة</option>`;
+
+  subjectsData.forEach((subject) => {
+    const option = document.createElement("option");
+    option.value = subject.id;
+    option.textContent = subject.name || "مادة بدون اسم";
+    courseSubjectInput.appendChild(option);
+  });
+
+  if (selectedSubjectId) {
+    courseSubjectInput.value = selectedSubjectId;
+  }
+}
+
+function getSubjectNameById(subjectId) {
+  const subject = subjectsData.find((item) => item.id === subjectId);
+  return subject?.name || "";
+}
+
 async function loadCourses() {
   coursesList.innerHTML = `<p class="loading-text">جاري تحميل الكورسات...</p>`;
 
@@ -250,6 +293,7 @@ async function loadCourses() {
       id,
       title,
       description,
+      subject_id,
       subject_name,
       thumbnail_url,
       price,
@@ -260,6 +304,10 @@ async function loadCourses() {
       featured_order,
       is_published,
       created_at,
+      subjects (
+        id,
+        name
+      ),
       teachers (
         id,
         name
@@ -335,7 +383,7 @@ function renderCourses() {
 
       <div class="course-item-content">
         <div class="course-tags">
-          <span>${escapeHtml(course.subject_name || "مادة")}</span>
+          <span>${escapeHtml(course.subjects?.name || course.subject_name || "مادة")}</span>
           <span>${escapeHtml(course.teachers?.name || "مدرس غير محدد")}</span>
           <span>${escapeHtml(course.stages?.name || "مرحلة غير محددة")}</span>
           ${course.tracks?.name ? `<span>${escapeHtml(course.tracks.name)}</span>` : ""}
@@ -385,7 +433,7 @@ window.editCourse = function (courseId) {
   courseIdInput.value = course.id;
   courseTitleInput.value = course.title || "";
   courseDescriptionInput.value = course.description || "";
-  courseSubjectInput.value = course.subject_name || "";
+  fillSubjectSelect(course.subject_id || null);
   teacherSelect.value = course.teacher_id || "";
   stageSelect.value = course.stage_id || "";
   coursePriceInput.value = course.price || 0;
@@ -414,7 +462,8 @@ async function saveCourse() {
 
   const title = courseTitleInput.value.trim();
   const description = courseDescriptionInput.value.trim();
-  const subjectName = courseSubjectInput.value.trim();
+  const subjectId = courseSubjectInput.value;
+  const subjectName = getSubjectNameById(subjectId);
   const teacherId = teacherSelect.value;
   const stageId = stageSelect.value;
   const trackId = trackSelect.value || null;
@@ -425,8 +474,8 @@ async function saveCourse() {
 
   hideFormMessage(courseFormMessage);
 
-  if (!title || !subjectName || !teacherId || !stageId) {
-    showFormMessage(courseFormMessage, "من فضلك اكتب العنوان والمادة واختر المدرس والمرحلة.", "error");
+  if (!title || !subjectId || !teacherId || !stageId) {
+    showFormMessage(courseFormMessage, "من فضلك اكتب العنوان واختر المادة والمدرس والمرحلة.", "error");
     return;
   }
 
@@ -464,6 +513,7 @@ async function saveCourse() {
   const payload = {
     title,
     description: description || null,
+    subject_id: subjectId,
     subject_name: subjectName,
     teacher_id: teacherId,
     stage_id: stageId,
@@ -540,6 +590,7 @@ function resetCourseForm() {
   courseForm.reset();
 
   courseIdInput.value = "";
+  courseSubjectInput.value = "";
   coursePriceInput.value = 0;
   featuredOrderInput.value = 1;
   isPublishedInput.checked = true;

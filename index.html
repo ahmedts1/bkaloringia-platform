@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700;800;900&family=Cairo:wght@400;500;600;700;800;900&display=swap"
     rel="stylesheet"
   >
 
@@ -28,9 +28,12 @@
 
   <header class="site-header">
     <div class="container header-content">
-      <a href="index.html" class="logo">
+      <a href="index.html" class="logo" aria-label="منصة البكالورينجية">
         <span class="logo-mark">ب</span>
-        <span>منصة البكالورينجية</span>
+        <span class="logo-copy">
+          <span>منصة</span>
+          <strong>البكالورينجية</strong>
+        </span>
       </a>
 
       <nav class="main-nav">
@@ -51,56 +54,130 @@
 
     <!-- Hero Section -->
     <section class="hero-section">
-      <div class="container hero-grid">
+      <div class="hero-creative-background" aria-hidden="true">
+        <div class="hero-grid-pattern"></div>
+        <div class="hero-flow-line hero-flow-line-one"></div>
+        <div class="hero-flow-line hero-flow-line-two"></div>
+        <span class="hero-science-symbol hero-science-symbol-1">π</span>
+        <span class="hero-science-symbol hero-science-symbol-2">∑</span>
+        <span class="hero-science-symbol hero-science-symbol-3">⚛</span>
+        <span class="hero-science-symbol hero-science-symbol-4">∞</span>
+        <span class="hero-light-dot hero-light-dot-1"></span>
+        <span class="hero-light-dot hero-light-dot-2"></span>
+        <span class="hero-light-dot hero-light-dot-3"></span>
+      </div>
 
-        <div class="hero-text">
-          <span class="eyebrow">تعلم بطريقة أذكى</span>
+      <div class="container">
+        <div class="hero-shell">
+          <div class="hero-grid">
+            <div class="hero-text">
+              <span class="eyebrow">
+                <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                تعلم بطريقة أذكى
+              </span>
 
-          <h1 id="platformName">منصة البكالورينجية</h1>
+              <h1 id="platformName" aria-label="منصة البكالورينجية">
+                <span class="hero-title-prefix">منصة</span>
+                <span class="hero-brand-word">البكالورينجية</span>
+              </h1>
 
-          <p id="platformDescription">
-            منصة تعليمية تساعد طلاب البكالوريا على الوصول لأفضل المدرسين والكورسات بسهولة.
-          </p>
+              <p id="platformDescription">
+                منصة تعليمية تساعد طلاب البكالوريا على الوصول لأفضل المدرسين والكورسات بسهولة.
+              </p>
 
-          <div class="hero-buttons">
-            <a href="#stages" class="primary-btn">
-              ابدأ الآن
-              <i class="fa-solid fa-arrow-left"></i>
-            </a>
+              <div class="hero-buttons">
+                <a href="#stages" class="primary-btn">
+                  ابدأ الآن
+                  <i class="fa-solid fa-arrow-left"></i>
+                </a>
 
-            <a href="#featuredCourses" class="secondary-btn">
-              شاهد الكورسات
-            </a>
-          </div>
+                <a href="#featuredCourses" class="secondary-btn">
+                  شاهد الكورسات
+                </a>
+              </div>
 
-          <div class="social-links" id="socialLinks">
-            <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-            <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-            <a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
-            <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+              <div class="hero-highlights" aria-label="مميزات سريعة">
+                <span>
+                  <i class="fa-solid fa-user-graduate" aria-hidden="true"></i>
+                  مدرسين متخصصين
+                </span>
+                <span>
+                  <i class="fa-solid fa-circle-play" aria-hidden="true"></i>
+                  كورسات منظمة
+                </span>
+                <span>
+                  <i class="fa-solid fa-chart-line" aria-hidden="true"></i>
+                  تابع تقدمك
+                </span>
+              </div>
+
+              <div class="social-links" id="socialLinks">
+                <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+                <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+              </div>
+            </div>
+
+            <div class="hero-visual">
+              <div class="hero-visual-frame">
+                <span class="hero-frame-dots" aria-hidden="true"></span>
+
+                <div class="hero-image">
+                  <img
+                    id="heroImage"
+                    src="assets/images/hero-image.png"
+                    alt="طلاب منصة البكالورينجية"
+                  />
+                </div>
+
+                <div class="hero-card floating-card card-one">
+                  <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>
+                  <span>
+                    <small>تعلم مع</small>
+                    أفضل المدرسين
+                  </span>
+                </div>
+
+                <div class="hero-card floating-card card-two">
+                  <i class="fa-solid fa-play" aria-hidden="true"></i>
+                  <span>
+                    <small>ابدأ الآن</small>
+                    كورسات منظمة
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
+      </div>
+    </section>
 
-        <div class="hero-visual">
-          <div class="hero-card floating-card card-one">
-            <i class="fa-solid fa-graduation-cap"></i>
-            <span>تعلم من أفضل المدرسين</span>
-          </div>
+    <!-- Teachers Marquee -->
+    <section class="teachers-marquee-section" aria-labelledby="teachersMarqueeTitle">
+      <span class="teachers-orbit teachers-orbit-one" aria-hidden="true"></span>
+      <span class="teachers-orbit teachers-orbit-two" aria-hidden="true"></span>
 
-          <div class="hero-image">
-            <img
-              id="heroImage"
-             src="assets/images/hero-image.png.png"
-              alt="منصة تعليمية"
-            />
-          </div>
-
-          <div class="hero-card floating-card card-two">
-            <i class="fa-solid fa-play"></i>
-            <span>كورسات منظمة</span>
-          </div>
+      <div class="container teachers-showcase-head">
+        <div class="teachers-showcase-copy">
+          <span class="teachers-showcase-badge">
+            <i class="fa-solid fa-star"></i>
+            نخبة المدرسين
+          </span>
+          <h2 id="teachersMarqueeTitle">اتعلم مع مدرسين يصنعوا الفرق</h2>
+          <p>اكتشف مدرسين المنصة واضغط على أي مدرس لعرض مواده وكورساته.</p>
         </div>
 
+        <a class="teachers-showcase-action" href="#stages">
+          <span>اختر مرحلتك</span>
+          <i class="fa-solid fa-arrow-left"></i>
+        </a>
+      </div>
+
+      <div class="teachers-marquee" id="teachersMarquee">
+        <div class="teachers-marquee-track" id="teachersMarqueeTrack">
+          <p class="loading-text">جاري تحميل المدرسين...</p>
+        </div>
       </div>
     </section>
 
@@ -119,7 +196,7 @@
             <p class="loading-text">جاري تحميل المراحل...</p>
           </div>
 
-          <div class="tracks-box hidden" id="tracksBox">
+          <div class="tracks-box hidden" id="tracksBox" aria-live="polite">
             <div class="tracks-header">
               <div>
                 <h3>مسارات تانية بكالوريا</h3>

@@ -270,3 +270,14 @@
 .single-form-grid {
   grid-template-columns: 1fr;
 }
+
+/* Form-only auth layout (intro card removed) */
+.auth-container.form-only-container {
+  display: block;
+  max-width: 900px;
+  margin-inline: auto;
+}
+
+.login-container.form-only-container {
+  max-width: 680px;
+}

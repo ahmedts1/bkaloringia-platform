@@ -44,6 +44,9 @@ let stagesData = [];
 let tracksData = [];
 let subjectsData = [];
 let coursesData = [];
+const COURSES_PAGE_SIZE = 30;
+let coursesPage = 0;
+let coursesTotal = 0;
 
 document.addEventListener("DOMContentLoaded", async () => {
   await initPage();
@@ -70,26 +73,26 @@ stageSelect.addEventListener("change", () => {
 });
 
 filterTeacherSelect.addEventListener("change", () => {
-  renderCourses();
+  void loadCourses(0);
 });
 
 filterStageSelect.addEventListener("change", () => {
-  renderCourses();
+  void loadCourses(0);
 });
 
 async function initPage() {
   showLoading();
 
-  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
-
-  if (userError || !userData?.user) {
+  const context = await window.AppAuth.getContext();
+  if (!context?.user) {
     window.location.href = "login.html";
     return;
   }
 
-  currentUser = userData.user;
+  currentUser = context.user;
+  currentProfile = context.profile;
 
-  await loadAdminProfile(currentUser.id);
+  if (!loadAdminProfile()) return;
 
   await Promise.all([
     loadTeachers(),
@@ -98,40 +101,34 @@ async function initPage() {
     loadSubjects()
   ]);
 
-  await loadCourses();
-
+  await loadCourses(0);
   hideLoading();
 }
 
-async function loadAdminProfile(userId) {
-  const { data, error } = await supabaseClient
-    .from("profiles")
-    .select("id, full_name, email, role")
-    .eq("id", userId)
-    .single();
+function loadAdminProfile() {
+  const data = currentProfile;
 
-  if (error || !data) {
-    console.log("Admin profile error:", error);
+  if (!data) {
     showError("لم نتمكن من قراءة بيانات الحساب.");
-    return;
+    return false;
   }
 
   if (data.role !== "admin") {
     if (data.role === "teacher") {
       window.location.href = "teacher-dashboard.html";
-      return;
+      return false;
     }
 
     if (data.role === "student") {
       window.location.href = "student-profile.html";
-      return;
+      return false;
     }
 
     showError("هذا الحساب لا يملك صلاحية دخول إدارة الكورسات.");
-    return;
+    return false;
   }
 
-  currentProfile = data;
+  return true;
 }
 
 async function loadTeachers() {
@@ -284,10 +281,14 @@ function getSubjectNameById(subjectId) {
   return subject?.name || "";
 }
 
-async function loadCourses() {
+async function loadCourses(page = coursesPage) {
   coursesList.innerHTML = `<p class="loading-text">جاري تحميل الكورسات...</p>`;
 
-  const { data, error } = await supabaseClient
+  coursesPage = Math.max(0, Number(page) || 0);
+  const from = coursesPage * COURSES_PAGE_SIZE;
+  const to = from + COURSES_PAGE_SIZE - 1;
+
+  let query = supabaseClient
     .from("courses")
     .select(`
       id,
@@ -304,30 +305,23 @@ async function loadCourses() {
       featured_order,
       is_published,
       created_at,
-      subjects (
-        id,
-        name
-      ),
-      teachers (
-        id,
-        name
-      ),
-      stages (
-        id,
-        name
-      ),
-      tracks (
-        id,
-        name
-      ),
-      course_lessons (
-        id
-      ),
-      course_enrollments (
-        id
-      )
-    `)
-    .order("created_at", { ascending: false });
+      subjects (id, name),
+      teachers (id, name),
+      stages (id, name),
+      tracks (id, name),
+      course_lessons (id),
+      course_enrollments (id)
+    `, { count: "exact" });
+
+  const teacherFilter = filterTeacherSelect.value;
+  const stageFilter = filterStageSelect.value;
+
+  if (teacherFilter) query = query.eq("teacher_id", teacherFilter);
+  if (stageFilter) query = query.eq("stage_id", stageFilter);
+
+  const { data, error, count } = await query
+    .order("created_at", { ascending: false })
+    .range(from, to);
 
   if (error) {
     console.log("Courses error:", error);
@@ -336,31 +330,29 @@ async function loadCourses() {
   }
 
   coursesData = data || [];
-  coursesCount.textContent = coursesData.length;
+  coursesTotal = Number(count || 0);
+  coursesCount.textContent = coursesTotal;
+
+  if (coursesData.length === 0 && coursesPage > 0) {
+    return loadCourses(coursesPage - 1);
+  }
 
   renderCourses();
+  window.AppUi?.renderPager(coursesList, {
+    page: coursesPage,
+    pageSize: COURSES_PAGE_SIZE,
+    total: coursesTotal,
+    onPageChange: (nextPage) => void loadCourses(nextPage)
+  });
 }
 
 function renderCourses() {
-  const teacherFilter = filterTeacherSelect.value;
-  const stageFilter = filterStageSelect.value;
-
-  let filteredCourses = coursesData;
-
-  if (teacherFilter) {
-    filteredCourses = filteredCourses.filter((course) => course.teacher_id === teacherFilter);
-  }
-
-  if (stageFilter) {
-    filteredCourses = filteredCourses.filter((course) => course.stage_id === stageFilter);
-  }
-
-  if (filteredCourses.length === 0) {
+  if (coursesData.length === 0) {
     coursesList.innerHTML = `
       <div class="empty-box">
         <i class="fa-solid fa-book-open"></i>
         <h3>لا توجد كورسات</h3>
-        <p>ابدأ بإضافة كورس جديد من النموذج.</p>
+        <p>لا توجد نتائج مطابقة للفلاتر الحالية.</p>
       </div>
     `;
     return;
@@ -368,7 +360,7 @@ function renderCourses() {
 
   coursesList.innerHTML = "";
 
-  filteredCourses.forEach((course) => {
+  coursesData.forEach((course) => {
     const lessonsCount = course.course_lessons ? course.course_lessons.length : 0;
     const enrollmentsCount = course.course_enrollments ? course.course_enrollments.length : 0;
 
@@ -379,6 +371,8 @@ function renderCourses() {
       <img
         src="${course.thumbnail_url || "https://placehold.co/1280x720/e2f3ff/1769aa?text=Course"}"
         alt="${escapeHtml(course.title || "كورس")}"
+        loading="lazy"
+        decoding="async"
       >
 
       <div class="course-item-content">
@@ -392,7 +386,6 @@ function renderCourses() {
         </div>
 
         <h3>${escapeHtml(course.title || "كورس بدون عنوان")}</h3>
-
         <p>${escapeHtml(course.description || "لا يوجد وصف.")}</p>
 
         <div class="course-meta">
@@ -402,21 +395,10 @@ function renderCourses() {
         </div>
 
         <div class="item-actions">
-          <button type="button" class="secondary-btn mini-btn" onclick="editCourse('${course.id}')">
-            تعديل
-          </button>
-
-          <a href="teacher-course-manage.html?id=${course.id}" class="primary-btn mini-btn">
-            إدارة الدروس
-          </a>
-
-          <a href="course-details.html?id=${course.id}" class="secondary-btn mini-btn">
-            عرض
-          </a>
-
-          <button type="button" class="danger-btn mini-btn" onclick="deleteCourse('${course.id}')">
-            حذف
-          </button>
+          <button type="button" class="secondary-btn mini-btn" onclick="editCourse('${course.id}')">تعديل</button>
+          <a href="teacher-course-manage.html?id=${course.id}" class="primary-btn mini-btn">إدارة الدروس</a>
+          <a href="course-details.html?id=${course.id}" class="secondary-btn mini-btn">عرض</a>
+          <button type="button" class="danger-btn mini-btn" onclick="deleteCourse('${course.id}')">حذف</button>
         </div>
       </div>
     `;
@@ -548,7 +530,7 @@ async function saveCourse() {
   showFormMessage(courseFormMessage, courseId ? "تم تحديث الكورس بنجاح." : "تم إضافة الكورس بنجاح.", "success");
 
   resetCourseForm();
-  await loadCourses();
+  await loadCourses(coursesPage);
 
   setButtonLoading(saveCourseBtn, false, "حفظ الكورس");
 }
@@ -583,7 +565,7 @@ window.deleteCourse = async function (courseId) {
     return;
   }
 
-  await loadCourses();
+  await loadCourses(coursesPage);
 };
 
 function resetCourseForm() {
@@ -631,13 +613,19 @@ async function uploadCourseThumbnail(file, courseId) {
     };
   }
 
-  const extension = getFileExtension(file.name);
+  const optimizedFile = await window.AppMedia.optimizeImageFile(file, {
+    maxWidth: 1280,
+    maxHeight: 720,
+    quality: 0.82
+  });
+  const extension = getFileExtension(optimizedFile.name) || "webp";
   const filePath = `courses/${courseId}/thumbnail-${Date.now()}.${extension}`;
 
   const { error } = await supabaseClient.storage
     .from("course-thumbnails")
-    .upload(filePath, file, {
-      cacheControl: "3600",
+    .upload(filePath, optimizedFile, {
+      cacheControl: "31536000",
+      contentType: optimizedFile.type || file.type,
       upsert: true
     });
 

@@ -78,62 +78,40 @@ trackNameInput.addEventListener("input", () => {
 async function initPage() {
   showLoading();
 
-  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
-
-  if (userError) {
-    console.log("Get user error:", userError);
-    showError("حدث خطأ أثناء التحقق من تسجيل الدخول.");
-    return;
-  }
-
-  if (!userData || !userData.user) {
+  const context = await window.AppAuth.getContext();
+  if (!context?.user) {
     window.location.href = "login.html";
     return;
   }
 
-  currentUser = userData.user;
+  currentUser = context.user;
+  currentProfile = context.profile;
+  if (!loadAdminProfile()) return;
 
-  await loadAdminProfile(currentUser.id);
-  await loadStages();
-  await loadTracks();
-
+  await Promise.all([loadStages(), loadTracks()]);
   hideLoading();
 }
 
-async function loadAdminProfile(userId) {
-  const { data, error } = await supabaseClient
-    .from("profiles")
-    .select("id, full_name, email, role")
-    .eq("id", userId)
-    .single();
-
-  if (error) {
-    console.log("Admin profile error:", error);
-    showError("لم نتمكن من قراءة بيانات الحساب من جدول profiles.");
-    return;
-  }
-
+function loadAdminProfile() {
+  const data = currentProfile;
   if (!data) {
-    showError("هذا الحساب غير موجود داخل جدول profiles.");
-    return;
+    showError("لم نتمكن من قراءة بيانات الحساب من جدول profiles.");
+    return false;
   }
 
   if (data.role !== "admin") {
     if (data.role === "student") {
       window.location.href = "student-profile.html";
-      return;
+      return false;
     }
-
     if (data.role === "teacher") {
       window.location.href = "teacher-dashboard.html";
-      return;
+      return false;
     }
-
     showError("هذا الحساب لا يملك صلاحية دخول صفحة إدارة المراحل.");
-    return;
+    return false;
   }
-
-  currentProfile = data;
+  return true;
 }
 
 async function loadStages() {

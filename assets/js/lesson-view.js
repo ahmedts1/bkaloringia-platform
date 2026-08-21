@@ -38,11 +38,8 @@ async function initLessonPage() {
 
     await loadCurrentUser();
 
-    const lessonLoaded = await loadLesson(lessonId);
-
-    if (!lessonLoaded) {
-      return;
-    }
+    const lessonLoaded = await loadLessonMetadata(lessonId);
+    if (!lessonLoaded) return;
 
     await checkAccess();
 
@@ -51,45 +48,34 @@ async function initLessonPage() {
       return;
     }
 
-    renderLesson();
+    const contentLoaded = await loadLessonContent(lessonId);
+    if (!contentLoaded) return;
 
+    renderLesson();
     hideLoading();
   } catch (error) {
     console.log("Lesson page fatal error:", error);
     showError("حدث خطأ أثناء تحميل صفحة الدرس.");
   }
 }
+
 function getLessonIdFromUrl() {
   const params = new URLSearchParams(window.location.search);
   return params.get("id");
 }
 
 async function loadCurrentUser() {
-  const { data, error } = await supabaseClient.auth.getUser();
+  const { user, profile, error } = await AppAuth.getContext();
 
-  if (error || !data?.user) {
-    currentUser = null;
-    currentProfile = null;
-    return;
+  if (error) {
+    console.log("Lesson auth context error:", error);
   }
 
-  currentUser = data.user;
-
-  const { data: profileData, error: profileError } = await supabaseClient
-    .from("profiles")
-    .select("id, full_name, role")
-    .eq("id", currentUser.id)
-    .maybeSingle();
-
-  if (profileError || !profileData) {
-    currentProfile = null;
-    return;
-  }
-
-  currentProfile = profileData;
+  currentUser = user || null;
+  currentProfile = profile || null;
 }
 
-async function loadLesson(lessonId) {
+async function loadLessonMetadata(lessonId) {
   const { data, error } = await supabaseClient
     .from("course_lessons")
     .select(`
@@ -97,8 +83,6 @@ async function loadLesson(lessonId) {
       course_id,
       title,
       description,
-      youtube_url,
-      pdf_url,
       sort_order,
       is_free,
       courses (
@@ -118,7 +102,7 @@ async function loadLesson(lessonId) {
     .single();
 
   if (error || !data) {
-    console.log("Lesson load error:", error);
+    console.log("Lesson metadata error:", error);
     showError("لم نتمكن من العثور على هذا الدرس.");
     return false;
   }
@@ -137,19 +121,14 @@ async function loadLesson(lessonId) {
 async function checkAccess() {
   canAccessLesson = false;
 
-  if (!currentLesson || !currentCourse) {
-    return;
-  }
+  if (!currentLesson || !currentCourse) return;
 
   if (currentLesson.is_free) {
     canAccessLesson = true;
     return;
   }
 
-  if (!currentUser || !currentProfile) {
-    canAccessLesson = false;
-    return;
-  }
+  if (!currentUser || !currentProfile) return;
 
   if (currentProfile.role === "admin") {
     canAccessLesson = true;
@@ -168,7 +147,7 @@ async function checkAccess() {
   if (currentProfile.role === "student") {
     const { data, error } = await supabaseClient
       .from("course_enrollments")
-      .select("id, status")
+      .select("id")
       .eq("student_id", currentUser.id)
       .eq("course_id", currentCourse.id)
       .eq("status", "active")
@@ -176,12 +155,47 @@ async function checkAccess() {
 
     if (error) {
       console.log("Enrollment access error:", error);
-      canAccessLesson = false;
       return;
     }
 
     canAccessLesson = Boolean(data);
   }
+}
+
+async function loadLessonContent(lessonId) {
+  // Preferred path after running supabase/performance-security.sql.
+  const { data: rpcData, error: rpcError } = await supabaseClient.rpc("get_lesson_content", {
+    p_lesson_id: lessonId
+  });
+
+  if (!rpcError) {
+    const row = Array.isArray(rpcData) ? rpcData[0] : rpcData;
+    currentLesson.youtube_url = row?.youtube_url || null;
+    currentLesson.pdf_url = row?.pdf_url || null;
+    return true;
+  }
+
+  // Backward-compatible fallback: the current production DB keeps working before migration.
+  const isMissingRpc = String(rpcError?.code || "") === "PGRST202" || /get_lesson_content/i.test(String(rpcError?.message || ""));
+  if (!isMissingRpc) {
+    console.log("Lesson content RPC error:", rpcError);
+  }
+
+  const { data, error } = await supabaseClient
+    .from("course_lessons")
+    .select("youtube_url, pdf_url")
+    .eq("id", lessonId)
+    .single();
+
+  if (error || !data) {
+    console.log("Lesson content error:", error);
+    showError("لم نتمكن من تحميل محتوى الدرس.");
+    return false;
+  }
+
+  currentLesson.youtube_url = data.youtube_url || null;
+  currentLesson.pdf_url = data.pdf_url || null;
+  return true;
 }
 
 function renderLesson() {
@@ -197,9 +211,14 @@ function renderLesson() {
 
   if (currentLesson.pdf_url) {
     openPdfBtn.href = currentLesson.pdf_url;
+    openPdfBtn.rel = "noopener noreferrer";
     openPdfBtn.classList.remove("hidden");
   } else {
     openPdfBtn.classList.add("hidden");
+  }
+
+  if (!currentUser || currentProfile?.role !== "student") {
+    markCompletedBtn.classList.add("hidden");
   }
 }
 
@@ -228,10 +247,30 @@ function renderVideo() {
     return;
   }
 
+  const thumbnailUrl = `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`;
+
+  videoFrame.innerHTML = `
+    <button type="button" class="lite-youtube" id="playLessonVideo" aria-label="تشغيل ${escapeHtml(currentLesson.title || "فيديو الدرس")}">
+      <img src="${thumbnailUrl}" alt="" loading="eager" decoding="async">
+      <span class="lite-youtube-overlay" aria-hidden="true"></span>
+      <span class="lite-youtube-play" aria-hidden="true">
+        <i class="fa-solid fa-play"></i>
+      </span>
+      <span class="lite-youtube-label">اضغط لتشغيل الفيديو</span>
+    </button>
+  `;
+
+  document.getElementById("playLessonVideo")?.addEventListener("click", () => {
+    mountYouTubeIframe(videoId);
+  }, { once: true });
+}
+
+function mountYouTubeIframe(videoId) {
   videoFrame.innerHTML = `
     <iframe
-      src="https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1"
+      src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?rel=0&modestbranding=1&autoplay=1"
       title="${escapeHtml(currentLesson.title || "فيديو الدرس")}"
+      loading="lazy"
       frameborder="0"
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
       allowfullscreen>
@@ -270,6 +309,7 @@ function extractYouTubeId(url) {
 
   return null;
 }
+
 async function markLessonCompleted() {
   if (!currentUser || currentProfile?.role !== "student") {
     alert("خاصية حفظ التقدم متاحة للطلاب فقط.");
@@ -281,11 +321,23 @@ async function markLessonCompleted() {
     return;
   }
 
-  markCompletedBtn.disabled = true;
-  markCompletedBtn.innerHTML = `
-    <i class="fa-solid fa-spinner fa-spin"></i>
-    جاري الحفظ...
-  `;
+  setCompletionLoading(true);
+
+  const { data: rpcData, error: rpcError } = await supabaseClient.rpc("mark_lesson_completed", {
+    p_course_id: currentCourse.id,
+    p_lesson_id: currentLesson.id
+  });
+
+  if (!rpcError) {
+    const row = Array.isArray(rpcData) ? rpcData[0] : rpcData;
+    setCompletionSuccess(row?.progress_percent);
+    return;
+  }
+
+  const isMissingRpc = String(rpcError?.code || "") === "PGRST202" || /mark_lesson_completed/i.test(String(rpcError?.message || ""));
+  if (!isMissingRpc) {
+    console.log("Lesson progress RPC error:", rpcError);
+  }
 
   const { error } = await supabaseClient
     .from("lesson_progress")
@@ -304,58 +356,64 @@ async function markLessonCompleted() {
   if (error) {
     console.log("Lesson progress save error:", error);
     alert("حدث خطأ أثناء حفظ تقدمك.");
-    markCompletedBtn.disabled = false;
-    markCompletedBtn.innerHTML = `
-      <i class="fa-regular fa-circle-check"></i>
-      تم مشاهدة الدرس
-    `;
+    setCompletionLoading(false);
     return;
   }
 
-  await updateCourseProgressPercent();
-  await updateLastOpenedLesson();
+  await Promise.all([
+    updateCourseProgressPercent(),
+    updateLastOpenedLesson()
+  ]);
 
+  setCompletionSuccess();
+}
+
+function setCompletionLoading(isLoading) {
+  markCompletedBtn.disabled = isLoading;
+  markCompletedBtn.innerHTML = isLoading
+    ? `<i class="fa-solid fa-spinner fa-spin"></i> جاري الحفظ...`
+    : `<i class="fa-regular fa-circle-check"></i> تم مشاهدة الدرس`;
+}
+
+function setCompletionSuccess(progressPercent) {
+  markCompletedBtn.disabled = true;
   markCompletedBtn.innerHTML = `
     <i class="fa-solid fa-check"></i>
     تم حفظ مشاهدة الدرس
   `;
+
+  if (Number.isFinite(Number(progressPercent))) {
+    markCompletedBtn.title = `نسبة تقدمك في الكورس: ${Number(progressPercent)}%`;
+  }
 }
 
 async function updateCourseProgressPercent() {
-  const { data: lessons, error: lessonsError } = await supabaseClient
-    .from("course_lessons")
-    .select("id")
-    .eq("course_id", currentCourse.id);
+  const [lessonsResult, progressResult] = await Promise.all([
+    supabaseClient
+      .from("course_lessons")
+      .select("id", { count: "exact", head: true })
+      .eq("course_id", currentCourse.id),
+    supabaseClient
+      .from("lesson_progress")
+      .select("id", { count: "exact", head: true })
+      .eq("student_id", currentUser.id)
+      .eq("course_id", currentCourse.id)
+  ]);
 
-  if (lessonsError) {
-    console.log("Lessons count error:", lessonsError);
+  if (lessonsResult.error || progressResult.error) {
+    console.log("Progress count error:", lessonsResult.error || progressResult.error);
     return;
   }
 
-  const totalLessons = lessons?.length || 0;
-
-  const { data: progressRows, error: progressError } = await supabaseClient
-    .from("lesson_progress")
-    .select("id")
-    .eq("student_id", currentUser.id)
-    .eq("course_id", currentCourse.id);
-
-  if (progressError) {
-    console.log("Progress count error:", progressError);
-    return;
-  }
-
-  const completedCount = progressRows?.length || 0;
-
+  const totalLessons = Number(lessonsResult.count || 0);
+  const completedCount = Number(progressResult.count || 0);
   const progressPercent = totalLessons > 0
     ? Math.round((completedCount / totalLessons) * 100)
     : 0;
 
   const { error } = await supabaseClient
     .from("course_enrollments")
-    .update({
-      progress_percent: progressPercent
-    })
+    .update({ progress_percent: progressPercent })
     .eq("student_id", currentUser.id)
     .eq("course_id", currentCourse.id)
     .eq("status", "active");

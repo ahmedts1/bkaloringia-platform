@@ -12,23 +12,13 @@ async function renderAuthUI() {
     <a href="register.html" class="primary-btn small-header-btn">إنشاء حساب</a>
   `;
 
-  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+  const { user: currentUser, profile: profileData, error } = await AppAuth.getContext();
 
-  if (userError || !userData?.user) {
-    renderGuestHeader();
-    return;
+  if (error) {
+    console.log("Auth UI context error:", error);
   }
 
-  const currentUser = userData.user;
-
-  const { data: profileData, error: profileError } = await supabaseClient
-    .from("profiles")
-    .select("id, full_name, role")
-    .eq("id", currentUser.id)
-    .single();
-
-  if (profileError || !profileData) {
-    console.log("Auth UI profile error:", profileError);
+  if (!currentUser || !profileData) {
     renderGuestHeader();
     return;
   }

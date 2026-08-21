@@ -175,7 +175,7 @@
             <div class="panel-header">
               <div>
                 <span>الكورسات</span>
-                <h2>كل الكورسات</h2>
+                <h2>أحدث الكورسات</h2>
               </div>
               <i class="fa-solid fa-book-open"></i>
             </div>
@@ -190,7 +190,7 @@
             <div class="panel-header">
               <div>
                 <span>الطلاب</span>
-                <h2>قائمة الطلاب</h2>
+                <h2>أحدث الطلاب</h2>
               </div>
               <i class="fa-solid fa-user-graduate"></i>
             </div>
@@ -212,16 +212,26 @@
 
             <form class="admin-form" id="activateCourseForm">
               <div class="form-group">
+                <label for="studentActivationSearch">ابحث عن الطالب</label>
+                <input type="search" id="studentActivationSearch" placeholder="الاسم أو الهاتف أو البريد" autocomplete="off">
+              </div>
+
+              <div class="form-group">
                 <label for="studentSelect">اختر الطالب</label>
                 <select id="studentSelect" required>
-                  <option value="">جاري تحميل الطلاب...</option>
+                  <option value="">اكتب في البحث لاختيار الطالب</option>
                 </select>
+              </div>
+
+              <div class="form-group">
+                <label for="courseActivationSearch">ابحث عن الكورس</label>
+                <input type="search" id="courseActivationSearch" placeholder="اسم الكورس أو المادة" autocomplete="off">
               </div>
 
               <div class="form-group">
                 <label for="courseSelect">اختر الكورس</label>
                 <select id="courseSelect" required>
-                  <option value="">جاري تحميل الكورسات...</option>
+                  <option value="">اكتب في البحث لاختيار الكورس</option>
                 </select>
               </div>
 

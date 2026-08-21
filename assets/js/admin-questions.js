@@ -68,54 +68,45 @@ async function initPage() {
     return;
   }
 
-  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
-
-  if (userError || !userData?.user) {
+  const context = await window.AppAuth.getContext();
+  if (!context?.user) {
     window.location.href = "login.html";
     return;
   }
 
-  currentUser = userData.user;
+  currentUser = context.user;
+  currentProfile = context.profile;
 
-  await loadAdminProfile(currentUser.id);
+  if (!loadAdminProfile()) return;
 
-  if (!currentProfile || currentProfile.role !== "admin") return;
-
-  await loadQuiz();
-  await loadQuestions();
-
+  await Promise.all([loadQuiz(), loadQuestions()]);
   hideLoading();
 }
 
-async function loadAdminProfile(userId) {
-  const { data, error } = await supabaseClient
-    .from("profiles")
-    .select("id, full_name, email, role")
-    .eq("id", userId)
-    .single();
+function loadAdminProfile() {
+  const data = currentProfile;
 
-  if (error || !data) {
-    console.log("Admin profile error:", error);
+  if (!data) {
     showError("لم نتمكن من قراءة بيانات الحساب.");
-    return;
+    return false;
   }
 
   if (data.role !== "admin") {
     if (data.role === "teacher") {
       window.location.href = "teacher-dashboard.html";
-      return;
+      return false;
     }
 
     if (data.role === "student") {
       window.location.href = "student-profile.html";
-      return;
+      return false;
     }
 
     showError("هذا الحساب لا يملك صلاحية دخول إدارة الأسئلة.");
-    return;
+    return false;
   }
 
-  currentProfile = data;
+  return true;
 }
 
 async function loadQuiz() {
@@ -207,6 +198,8 @@ function renderQuestions() {
         <img
           src="${escapeHtml(question.image_url)}"
           alt="صورة السؤال"
+          loading="lazy"
+          decoding="async"
           style="width:100%; max-height:280px; object-fit:contain; border-radius:18px; background:#fff; border:1px solid rgba(217,237,249,.95); margin: 10px 0;"
         >
       ` : ""}
@@ -443,14 +436,20 @@ async function uploadQuestionImage(file, questionId) {
     };
   }
 
-  const extension = getFileExtension(file.name);
+  const optimizedFile = await window.AppMedia.optimizeImageFile(file, {
+    maxWidth: 1600,
+    maxHeight: 1200,
+    quality: 0.84
+  });
+  const extension = getFileExtension(optimizedFile.name) || "webp";
   const safeQuestionId = questionId || crypto.randomUUID();
   const filePath = `questions/${quizId}/${safeQuestionId}-${Date.now()}.${extension}`;
 
   const { error } = await supabaseClient.storage
     .from("question-images")
-    .upload(filePath, file, {
-      cacheControl: "3600",
+    .upload(filePath, optimizedFile, {
+      cacheControl: "31536000",
+      contentType: optimizedFile.type || file.type,
       upsert: true
     });
 

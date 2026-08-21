@@ -46,8 +46,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   showLoading();
 
-  await loadCurrentUser();
-  await loadPlatformSettings();
+  await Promise.all([
+    loadCurrentUser(),
+    loadPlatformSettings()
+  ]);
 
   const courseLoaded = await loadCourseDetails(courseId);
 
@@ -58,11 +60,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   await checkCourseAccess(courseId);
   updateActivationButton();
 
+  // Progress must be loaded before lesson cards are rendered so completed-state UI is accurate.
   await loadStudentLessonProgress(courseId);
   await loadCourseLessons(courseId);
-  await updateLastOpenedCourse();
 
   hideLoading();
+  void updateLastOpenedCourse();
 });
 
 function getCourseIdFromUrl() {
@@ -71,51 +74,31 @@ function getCourseIdFromUrl() {
 }
 
 async function loadCurrentUser() {
-  const { data, error } = await supabaseClient.auth.getUser();
+  const { user, profile, error } = await AppAuth.getContext();
 
-  if (error || !data?.user) {
-    currentUser = null;
-    currentProfile = null;
-    return;
+  if (error) {
+    console.log("Auth context error:", error);
   }
 
-  currentUser = data.user;
-
-  const { data: profileData, error: profileError } = await supabaseClient
-    .from("profiles")
-    .select(`
-      id,
-      full_name,
-      phone,
-      parent_name,
-      parent_phone,
-      governorate,
-      email,
-      role
-    `)
-    .eq("id", currentUser.id)
-    .single();
-
-  if (profileError || !profileData) {
-    console.log("Profile error:", profileError);
-    currentProfile = null;
-    return;
-  }
-
-  currentProfile = profileData;
+  currentUser = user || null;
+  currentProfile = profile || null;
 }
 
 async function loadPlatformSettings() {
-  const { data, error } = await supabaseClient
-    .from("platform_settings")
-    .select("*")
-    .limit(1)
-    .maybeSingle();
+  const data = await AppCache.remember("platform-settings", 10 * 60 * 1000, async () => {
+    const { data, error } = await supabaseClient
+      .from("platform_settings")
+      .select("*")
+      .limit(1)
+      .maybeSingle();
 
-  if (error) {
-    console.log("Platform settings error:", error);
-    return;
-  }
+    if (error) {
+      console.log("Platform settings error:", error);
+      return null;
+    }
+
+    return data || {};
+  });
 
   if (data?.default_whatsapp) {
     platformWhatsapp = data.default_whatsapp;
@@ -190,6 +173,8 @@ function renderCourse(course) {
     "https://placehold.co/1280x720/e2f3ff/1769aa?text=Course";
 
   courseThumbnail.alt = course.title || "صورة الكورس";
+  courseThumbnail.loading = "eager";
+  courseThumbnail.decoding = "async";
 
   courseTitle.textContent = course.title || "كورس بدون عنوان";
 
@@ -218,6 +203,8 @@ function renderCourse(course) {
       "https://placehold.co/300x300/e2f3ff/1769aa?text=Teacher";
 
     teacherImage.alt = teacher.name || "صورة المدرس";
+    teacherImage.loading = "lazy";
+    teacherImage.decoding = "async";
     teacherName.textContent = teacher.name || "مدرس غير محدد";
 
     teacherMiniCard.onclick = () => {
@@ -285,15 +272,41 @@ async function checkCourseAccess(courseId) {
 async function loadCourseLessons(courseId) {
   lessonsContainer.innerHTML = `<p class="loading-text">جاري تحميل محتويات الكورس...</p>`;
 
+  // Secure metadata path: paid lesson titles remain visible on the course page,
+  // while protected video/PDF URLs are only returned for users who can access them.
+  const { data: secureData, error: secureError } = await supabaseClient.rpc("get_course_lessons_metadata", {
+    p_course_id: courseId
+  });
+
+  if (!secureError) {
+    lessonsData = (secureData || []).map((lesson) => ({
+      id: lesson.id,
+      course_id: lesson.course_id,
+      title: lesson.title,
+      description: lesson.description,
+      youtube_url: lesson.youtube_url || null,
+      pdf_url: lesson.pdf_url || null,
+      sort_order: lesson.sort_order,
+      is_free: Boolean(lesson.is_free)
+    }));
+    renderLessons();
+    return;
+  }
+
+  const isMissingRpc = String(secureError?.code || "") === "PGRST202" || /get_course_lessons_metadata/i.test(String(secureError?.message || ""));
+  if (!isMissingRpc) {
+    console.log("Secure course lessons RPC error:", secureError);
+  }
+
+  // Backward-compatible fallback before the SQL migration is applied.
   const { data, error } = await supabaseClient
     .from("course_lessons")
-    .select("*")
+    .select("id, course_id, title, description, youtube_url, pdf_url, sort_order, is_free")
     .eq("course_id", courseId)
     .order("sort_order", { ascending: true });
 
   if (error) {
     console.log("Course lessons error:", error);
-
     lessonsContainer.innerHTML = `
       <div class="empty-lessons-card">
         <i class="fa-solid fa-circle-info"></i>
@@ -301,7 +314,6 @@ async function loadCourseLessons(courseId) {
         <p>تأكد من وجود جدول course_lessons وسياسات القراءة.</p>
       </div>
     `;
-
     return;
   }
 
@@ -697,6 +709,25 @@ window.markLessonCompleted = async function (lessonId) {
     return;
   }
 
+  const { data: rpcData, error: rpcError } = await supabaseClient.rpc("mark_lesson_completed", {
+    p_course_id: currentCourse.id,
+    p_lesson_id: lessonId
+  });
+
+  if (!rpcError) {
+    completedLessonIds.add(lessonId);
+    const progressPercent = Number(rpcData?.progress_percent ?? rpcData?.[0]?.progress_percent);
+    if (Number.isFinite(progressPercent)) updateProgressBox(progressPercent);
+    renderLessons();
+    return;
+  }
+
+  // Backward-compatible fallback until the optional Supabase migration is applied.
+  const isMissingRpc = String(rpcError?.code || "") === "PGRST202" || /mark_lesson_completed/i.test(String(rpcError?.message || ""));
+  if (!isMissingRpc) {
+    console.log("Mark lesson RPC error:", rpcError);
+  }
+
   const { error } = await supabaseClient
     .from("lesson_progress")
     .upsert(
@@ -719,8 +750,10 @@ window.markLessonCompleted = async function (lessonId) {
 
   completedLessonIds.add(lessonId);
 
-  await updateLastOpenedLesson(lessonId);
-  await updateCourseProgressPercent();
+  await Promise.all([
+    updateLastOpenedLesson(lessonId),
+    updateCourseProgressPercent()
+  ]);
 
   renderLessons();
 };

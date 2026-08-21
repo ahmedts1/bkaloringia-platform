@@ -28,6 +28,10 @@ let currentUser = null;
 let currentProfile = null;
 let teachersData = [];
 
+const TEACHERS_PAGE_SIZE = 30;
+let teachersPage = 0;
+let teachersTotal = 0;
+
 document.addEventListener("DOMContentLoaded", async () => {
   await initPage();
 });
@@ -51,56 +55,59 @@ resetTeacherBtn.addEventListener("click", () => {
 async function initPage() {
   showLoading();
 
-  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+  const { user, profile, error } = await AppAuth.getContext();
 
-  if (userError || !userData?.user) {
+  if (error) console.log("Admin auth context error:", error);
+
+  if (!user) {
     window.location.href = "login.html";
     return;
   }
 
-  currentUser = userData.user;
+  currentUser = user;
+  currentProfile = profile || null;
 
-  await loadAdminProfile(currentUser.id);
-  await loadTeachers();
+  const hasAccess = await loadAdminProfile(currentUser.id);
+  if (!hasAccess) return;
+  await loadTeachers(teachersPage);
 
   hideLoading();
 }
 
 async function loadAdminProfile(userId) {
-  const { data, error } = await supabaseClient
-    .from("profiles")
-    .select("id, full_name, email, role")
-    .eq("id", userId)
-    .single();
+  const data = currentProfile;
 
-  if (error || !data) {
-    console.log("Admin profile error:", error);
+  if (!data || data.id !== userId) {
     showError("لم نتمكن من قراءة بيانات الحساب.");
-    return;
+    return false;
   }
 
   if (data.role !== "admin") {
     if (data.role === "teacher") {
       window.location.href = "teacher-dashboard.html";
-      return;
+      return false;
     }
 
     if (data.role === "student") {
       window.location.href = "student-profile.html";
-      return;
+      return false;
     }
 
     showError("هذا الحساب لا يملك صلاحية دخول إدارة المدرسين.");
-    return;
+    return false;
   }
 
-  currentProfile = data;
+  return true;
 }
 
-async function loadTeachers() {
+async function loadTeachers(page = teachersPage) {
+  teachersPage = Math.max(0, Number(page || 0));
   teachersList.innerHTML = `<p class="loading-text">جاري تحميل المدرسين...</p>`;
 
-  const { data, error } = await supabaseClient
+  const from = teachersPage * TEACHERS_PAGE_SIZE;
+  const to = from + TEACHERS_PAGE_SIZE - 1;
+
+  const { data, error, count } = await supabaseClient
     .from("teachers")
     .select(`
       id,
@@ -109,14 +116,11 @@ async function loadTeachers() {
       whatsapp_number,
       user_id,
       created_at,
-      teacher_subjects (
-        subject_name
-      ),
-      courses (
-        id
-      )
-    `)
-    .order("created_at", { ascending: false });
+      teacher_subjects (subject_name),
+      courses (id)
+    `, { count: "exact" })
+    .order("created_at", { ascending: false })
+    .range(from, to);
 
   if (error) {
     console.log("Teachers error:", error);
@@ -125,9 +129,22 @@ async function loadTeachers() {
   }
 
   teachersData = data || [];
-  teachersCount.textContent = teachersData.length;
+  teachersTotal = Number(count || 0);
+  teachersCount.textContent = teachersTotal;
+
+  const maxPage = Math.max(0, Math.ceil(teachersTotal / TEACHERS_PAGE_SIZE) - 1);
+  if (teachersPage > maxPage && teachersTotal > 0) {
+    await loadTeachers(maxPage);
+    return;
+  }
 
   renderTeachers();
+  AppUi.renderPager(teachersList, {
+    page: teachersPage,
+    pageSize: TEACHERS_PAGE_SIZE,
+    total: teachersTotal,
+    onPageChange: (nextPage) => loadTeachers(nextPage)
+  });
 }
 
 function renderTeachers() {
@@ -162,6 +179,8 @@ function renderTeachers() {
         <img
           src="${teacher.image_url || "https://placehold.co/300x300/e2f3ff/1769aa?text=Teacher"}"
           alt="${escapeHtml(teacher.name || "مدرس")}"
+          loading="lazy"
+          decoding="async"
         >
 
         <div>
@@ -287,7 +306,7 @@ async function saveTeacher() {
   showFormMessage(teacherFormMessage, teacherId ? "تم تحديث المدرس بنجاح." : "تم إضافة المدرس بنجاح.", "success");
 
   resetTeacherForm();
-  await loadTeachers();
+  await loadTeachers(teachersPage);
 
   setButtonLoading(saveTeacherBtn, false, "حفظ المدرس");
 }
@@ -319,7 +338,7 @@ window.deleteTeacher = async function (teacherId) {
     return;
   }
 
-  await loadTeachers();
+  await loadTeachers(teachersPage);
 };
 
 async function uploadTeacherImage(file, teacherId) {
@@ -341,13 +360,20 @@ async function uploadTeacherImage(file, teacherId) {
     };
   }
 
-  const extension = getFileExtension(file.name);
+  const uploadFile = await AppMedia.optimizeImageFile(file, {
+    maxWidth: 800,
+    maxHeight: 800,
+    quality: 0.82
+  });
+
+  const extension = getFileExtension(uploadFile.name);
   const filePath = `teachers/${teacherId}/profile-${Date.now()}.${extension}`;
 
   const { error } = await supabaseClient.storage
     .from("teacher-images")
-    .upload(filePath, file, {
-      cacheControl: "3600",
+    .upload(filePath, uploadFile, {
+      cacheControl: "31536000",
+      contentType: uploadFile.type || undefined,
       upsert: true
     });
 

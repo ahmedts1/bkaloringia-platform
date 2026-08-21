@@ -95,61 +95,52 @@ async function initPage() {
 
   showLoading();
 
-  await loadCurrentUser();
-
-  if (!currentUser) {
+  const context = await window.AppAuth.getContext();
+  if (!context?.user) {
     window.location.href = "login.html";
     return;
   }
 
-  await loadProfile(currentUser.id);
-  await loadTeacher(currentUser.id);
+  currentUser = context.user;
+  currentProfile = context.profile;
+
+  if (!loadProfile()) return;
+
   await Promise.all([
+    loadTeacher(currentUser.id),
     loadStagesAndTracks(),
     loadSubjects()
   ]);
 
-  await loadCourse(courseId);
-  await loadLessons(courseId);
+  if (currentProfile.role === "teacher" && !currentTeacher) return;
+
+  await Promise.all([
+    loadCourse(courseId),
+    loadLessons(courseId)
+  ]);
 
   hideLoading();
 }
 
-async function loadCurrentUser() {
-  const { data, error } = await supabaseClient.auth.getUser();
+function loadProfile() {
+  const data = currentProfile;
 
-  if (error || !data?.user) {
-    currentUser = null;
-    return;
-  }
-
-  currentUser = data.user;
-}
-
-async function loadProfile(userId) {
-  const { data, error } = await supabaseClient
-    .from("profiles")
-    .select("id, full_name, email, role")
-    .eq("id", userId)
-    .single();
-
-  if (error || !data) {
-    console.log("Profile error:", error);
+  if (!data) {
     showError("لم نتمكن من قراءة بيانات الحساب.");
-    return;
+    return false;
   }
 
   if (data.role === "student") {
     window.location.href = "student-profile.html";
-    return;
+    return false;
   }
 
   if (data.role !== "teacher" && data.role !== "admin") {
     showError("هذا الحساب لا يملك صلاحية إدارة الكورس.");
-    return;
+    return false;
   }
 
-  currentProfile = data;
+  return true;
 }
 
 async function loadTeacher(userId) {
@@ -698,13 +689,19 @@ async function uploadCourseThumbnail(file, courseId) {
     };
   }
 
-  const extension = getFileExtension(file.name);
+  const optimizedFile = await window.AppMedia.optimizeImageFile(file, {
+    maxWidth: 1280,
+    maxHeight: 720,
+    quality: 0.82
+  });
+  const extension = getFileExtension(optimizedFile.name) || "webp";
   const filePath = `courses/${courseId}/thumbnail-${Date.now()}.${extension}`;
 
   const { error } = await supabaseClient.storage
     .from("course-thumbnails")
-    .upload(filePath, file, {
-      cacheControl: "3600",
+    .upload(filePath, optimizedFile, {
+      cacheControl: "31536000",
+      contentType: optimizedFile.type || file.type,
       upsert: true
     });
 
@@ -750,7 +747,8 @@ async function uploadLessonPdf(file, courseId, lessonId) {
   const { error } = await supabaseClient.storage
     .from("lesson-files")
     .upload(filePath, file, {
-      cacheControl: "3600",
+      cacheControl: "31536000",
+      contentType: "application/pdf",
       upsert: true
     });
 

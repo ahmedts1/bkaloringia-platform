@@ -46,6 +46,11 @@ let coursesData = [];
 let selectedStudent = null;
 let selectedStudentEnrollments = [];
 
+const STUDENTS_PAGE_SIZE = 50;
+let studentsPage = 0;
+let studentsTotal = 0;
+let studentSearchTimer = null;
+
 document.addEventListener("DOMContentLoaded", async () => {
   await initPage();
 });
@@ -57,8 +62,14 @@ if (logoutBtn) {
   });
 }
 
-studentSearchInput.addEventListener("input", renderStudents);
-filterStageSelect.addEventListener("change", renderStudents);
+studentSearchInput.addEventListener("input", () => {
+  clearTimeout(studentSearchTimer);
+  studentSearchTimer = setTimeout(() => loadStudents(0), 300);
+});
+
+filterStageSelect.addEventListener("change", () => {
+  loadStudents(0);
+});
 
 stageSelect.addEventListener("change", () => {
   handleStageChange(stageSelect.value, null);
@@ -77,16 +88,22 @@ enrollmentForm.addEventListener("submit", async (event) => {
 async function initPage() {
   showLoading();
 
-  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+  const { user, profile, error } = await AppAuth.getContext();
 
-  if (userError || !userData?.user) {
+  if (error) {
+    console.log("Admin auth context error:", error);
+  }
+
+  if (!user) {
     window.location.href = "login.html";
     return;
   }
 
-  currentUser = userData.user;
+  currentUser = user;
+  currentProfile = profile || null;
 
-  await loadAdminProfile(currentUser.id);
+  const hasAccess = await loadAdminProfile(currentUser.id);
+  if (!hasAccess) return;
 
   await Promise.all([
     loadStages(),
@@ -100,34 +117,29 @@ async function initPage() {
 }
 
 async function loadAdminProfile(userId) {
-  const { data, error } = await supabaseClient
-    .from("profiles")
-    .select("id, full_name, email, role")
-    .eq("id", userId)
-    .single();
+  const data = currentProfile;
 
-  if (error || !data) {
-    console.log("Admin profile error:", error);
+  if (!data || data.id !== userId) {
     showError("لم نتمكن من قراءة بيانات الحساب.");
-    return;
+    return false;
   }
 
   if (data.role !== "admin") {
     if (data.role === "teacher") {
       window.location.href = "teacher-dashboard.html";
-      return;
+      return false;
     }
 
     if (data.role === "student") {
       window.location.href = "student-profile.html";
-      return;
+      return false;
     }
 
     showError("هذا الحساب لا يملك صلاحية دخول إدارة الطلاب.");
-    return;
+    return false;
   }
 
-  currentProfile = data;
+  return true;
 }
 
 async function loadStages() {
@@ -186,13 +198,44 @@ async function loadCourses() {
   fillCoursesSelect();
 }
 
-async function loadStudents() {
+async function loadStudents(page = studentsPage) {
+  studentsPage = Math.max(0, Number(page || 0));
   studentsList.innerHTML = `<p class="loading-text">جاري تحميل الطلاب...</p>`;
 
-  const { data, error } = await supabaseClient
+  const searchValue = sanitizeSearchTerm(studentSearchInput.value.trim());
+  const stageFilter = filterStageSelect.value;
+  const from = studentsPage * STUDENTS_PAGE_SIZE;
+  const to = from + STUDENTS_PAGE_SIZE - 1;
+
+  let query = supabaseClient
     .from("profiles")
-    .select("*")
-    .eq("role", "student");
+    .select(`
+      id,
+      full_name,
+      email,
+      phone,
+      governorate,
+      parent_name,
+      parent_phone,
+      role,
+      stage_id,
+      track_id,
+      stages (name),
+      tracks (name)
+    `, { count: "exact" })
+    .eq("role", "student")
+    .order("full_name", { ascending: true })
+    .range(from, to);
+
+  if (stageFilter) {
+    query = query.eq("stage_id", stageFilter);
+  }
+
+  if (searchValue) {
+    query = query.or(`full_name.ilike.%${searchValue}%,phone.ilike.%${searchValue}%,parent_phone.ilike.%${searchValue}%,email.ilike.%${searchValue}%`);
+  }
+
+  const { data, error, count } = await query;
 
   if (error) {
     console.log("Students error full:", error);
@@ -201,12 +244,37 @@ async function loadStudents() {
   }
 
   studentsData = data || [];
+  studentsTotal = Number(count || 0);
+
+  const maxPage = Math.max(0, Math.ceil(studentsTotal / STUDENTS_PAGE_SIZE) - 1);
+  if (studentsPage > maxPage && studentsTotal > 0) {
+    await loadStudents(maxPage);
+    return;
+  }
 
   if (studentsCount) {
-    studentsCount.textContent = studentsData.length;
+    studentsCount.textContent = studentsTotal;
   }
 
   renderStudents();
+  AppUi.renderPager(studentsList, {
+    page: studentsPage,
+    pageSize: STUDENTS_PAGE_SIZE,
+    total: studentsTotal,
+    onPageChange: (nextPage) => {
+      loadStudents(nextPage).then(() => {
+        studentsList.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  });
+}
+
+function sanitizeSearchTerm(value) {
+  return String(value || "")
+    .replace(/[,%()]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 80);
 }
 
 function fillStageSelects() {
@@ -278,30 +346,7 @@ function handleStageChange(stageId, selectedTrackId) {
 }
 
 function renderStudents() {
-  const searchValue = studentSearchInput.value.trim().toLowerCase();
-  const stageFilter = filterStageSelect.value;
-
-  let filteredStudents = studentsData;
-
-  if (searchValue) {
-    filteredStudents = filteredStudents.filter((student) => {
-      const name = String(student.full_name || "").toLowerCase();
-      const phone = String(student.phone || "").toLowerCase();
-      const parentPhone = String(student.parent_phone || "").toLowerCase();
-
-      return (
-        name.includes(searchValue) ||
-        phone.includes(searchValue) ||
-        parentPhone.includes(searchValue)
-      );
-    });
-  }
-
-  if (stageFilter) {
-    filteredStudents = filteredStudents.filter((student) => student.stage_id === stageFilter);
-  }
-
-  if (filteredStudents.length === 0) {
+  if (studentsData.length === 0) {
     studentsList.innerHTML = `
       <div class="empty-box">
         <i class="fa-solid fa-user-graduate"></i>
@@ -314,7 +359,7 @@ function renderStudents() {
 
   studentsList.innerHTML = "";
 
-  filteredStudents.forEach((student) => {
+  studentsData.forEach((student) => {
     const item = document.createElement("div");
     item.className = "student-item";
 
@@ -421,9 +466,19 @@ async function saveStudentData() {
 
   showFormMessage(studentFormMessage, "تم حفظ بيانات الطالب بنجاح.", "success");
 
-  await loadStudents();
+  const updatedSelectedStudent = {
+    ...selectedStudent,
+    full_name: fullName,
+    phone: phone || null,
+    governorate: governorate || null,
+    parent_name: parentName || null,
+    parent_phone: parentPhone || null,
+    stage_id: stageId,
+    track_id: trackId
+  };
 
-  selectedStudent = studentsData.find((student) => student.id === studentId);
+  await loadStudents(studentsPage);
+  selectedStudent = studentsData.find((student) => student.id === studentId) || updatedSelectedStudent;
 
   setButtonLoading(saveStudentBtn, false, "حفظ بيانات الطالب");
 }
@@ -556,6 +611,8 @@ function renderStudentEnrollments() {
       <img
         src="${course.thumbnail_url || "https://placehold.co/1280x720/e2f3ff/1769aa?text=Course"}"
         alt="${escapeHtml(course.title || "كورس")}"
+        loading="lazy"
+        decoding="async"
       >
 
       <div>

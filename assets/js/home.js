@@ -25,10 +25,12 @@ let selectedStageName = "";
 let selectedTrackName = "";
 
 document.addEventListener("DOMContentLoaded", async () => {
-  await loadPlatformSettings();
-  await loadTeachersMarquee();
-  await loadStages();
-  await loadFeaturedCourses();
+  await Promise.all([
+    loadPlatformSettings(),
+    loadTeachersMarquee(),
+    loadStages(),
+    loadFeaturedCourses()
+  ]);
 });
 
 function renderPlatformName(platformName) {
@@ -77,71 +79,51 @@ function renderPlatformName(platformName) {
 }
 
 async function loadPlatformSettings() {
-  const { data, error } = await supabaseClient
-    .from("platform_settings")
-    .select("*")
-    .limit(1)
-    .single();
+  const data = await AppCache.remember("home:platform-settings", 10 * 60 * 1000, async () => {
+    const { data, error } = await supabaseClient
+      .from("platform_settings")
+      .select("*")
+      .limit(1)
+      .maybeSingle();
 
-  if (error) {
-    console.log("Settings error:", error);
-    return;
-  }
+    if (error) {
+      console.log("Settings error:", error);
+      return null;
+    }
 
-  renderPlatformName(
-    data.platform_name || "منصة البكالورينجية"
-  );
+    return data || {};
+  });
+
+  if (!data) return;
+
+  renderPlatformName(data.platform_name || "منصة البكالورينجية");
 
   platformDescriptionEl.textContent =
     data.short_description ||
     "منصة تعليمية تساعد طلاب البكالوريا على الوصول لأفضل المدرسين والكورسات بسهولة.";
 
-  if (
-    data.hero_image_url &&
-    data.hero_image_url.trim() !== ""
-  ) {
-    heroImageEl.src = data.hero_image_url;
-  } else {
-    heroImageEl.src = "assets/images/hero-image.png";
-  }
+  heroImageEl.src = data.hero_image_url?.trim()
+    ? data.hero_image_url
+    : "assets/images/hero-image.webp";
+  heroImageEl.decoding = "async";
+  heroImageEl.fetchPriority = "high";
 
   socialLinksEl.innerHTML = `
-    <a
-      href="${safeUrl(data.facebook_url)}"
-      aria-label="Facebook"
-      target="_blank"
-    >
+    <a href="${safeUrl(data.facebook_url)}" aria-label="Facebook" target="_blank" rel="noopener noreferrer">
       <i class="fa-brands fa-facebook-f"></i>
     </a>
-
-    <a
-      href="${safeUrl(data.instagram_url)}"
-      aria-label="Instagram"
-      target="_blank"
-    >
+    <a href="${safeUrl(data.instagram_url)}" aria-label="Instagram" target="_blank" rel="noopener noreferrer">
       <i class="fa-brands fa-instagram"></i>
     </a>
-
-    <a
-      href="${safeUrl(data.tiktok_url)}"
-      aria-label="TikTok"
-      target="_blank"
-    >
+    <a href="${safeUrl(data.tiktok_url)}" aria-label="TikTok" target="_blank" rel="noopener noreferrer">
       <i class="fa-brands fa-tiktok"></i>
     </a>
-
-    <a
-      href="${safeUrl(data.youtube_url)}"
-      aria-label="YouTube"
-      target="_blank"
-    >
+    <a href="${safeUrl(data.youtube_url)}" aria-label="YouTube" target="_blank" rel="noopener noreferrer">
       <i class="fa-brands fa-youtube"></i>
     </a>
   `;
 
-  const whatsappNumber =
-    data.default_whatsapp || "201000000000";
-
+  const whatsappNumber = data.default_whatsapp || "201000000000";
   whatsappBtn.href = buildWhatsappLink(
     whatsappNumber,
     "مرحبًا، أريد الاستفسار عن تفعيل كورس على منصة البكالورينجية"
@@ -159,20 +141,22 @@ async function loadTeachersMarquee() {
     </p>
   `;
 
-  const { data, error } = await supabaseClient
-    .from("teachers")
-    .select(`
-      id,
-      name,
-      image_url,
-      teacher_subjects (
-        subject_name
-      )
-    `)
-    .order("name", { ascending: true });
+  const data = await AppCache.remember("home:teachers-marquee", 10 * 60 * 1000, async () => {
+    const { data, error } = await supabaseClient
+      .from("teachers")
+      .select("id, name, image_url")
+      .order("name", { ascending: true })
+      .limit(18);
 
-  if (error) {
-    console.log("Teachers marquee error:", error);
+    if (error) {
+      console.log("Teachers marquee error:", error);
+      return null;
+    }
+
+    return data || [];
+  });
+
+  if (!data) {
 
     teachersMarqueeTrack.innerHTML = `
       <p class="teachers-marquee-message">
@@ -238,6 +222,7 @@ async function loadTeachersMarquee() {
                 teacher.name || "مدرس"
               )}"
               loading="lazy"
+              decoding="async"
             >
 
             <h3>
@@ -293,20 +278,26 @@ async function loadStages() {
     </p>
   `;
 
-  const { data, error } = await supabaseClient
-    .from("stages")
-    .select("*")
-    .order("sort_order", { ascending: true });
+  const data = await AppCache.remember("home:stages", 10 * 60 * 1000, async () => {
+    const { data, error } = await supabaseClient
+      .from("stages")
+      .select("id, name, slug, is_coming_soon, sort_order")
+      .order("sort_order", { ascending: true });
 
-  if (error) {
-    console.log("Stages error:", error);
+    if (error) {
+      console.log("Stages error:", error);
+      return null;
+    }
 
+    return data || [];
+  });
+
+  if (!data) {
     stagesContainer.innerHTML = `
       <p class="empty-text">
         حدث خطأ أثناء تحميل المراحل.
       </p>
     `;
-
     return;
   }
 
@@ -463,21 +454,27 @@ async function loadTracks(stageId, shouldScroll = false) {
     </p>
   `;
 
-  const { data, error } = await supabaseClient
-    .from("tracks")
-    .select("*")
-    .eq("stage_id", stageId)
-    .order("sort_order", { ascending: true });
+  const data = await AppCache.remember(`home:tracks:${stageId}`, 10 * 60 * 1000, async () => {
+    const { data, error } = await supabaseClient
+      .from("tracks")
+      .select("id, stage_id, name, sort_order")
+      .eq("stage_id", stageId)
+      .order("sort_order", { ascending: true });
 
-  if (error) {
-    console.log("Tracks error:", error);
+    if (error) {
+      console.log("Tracks error:", error);
+      return null;
+    }
 
+    return data || [];
+  });
+
+  if (!data) {
     tracksContainer.innerHTML = `
       <p class="empty-text">
         حدث خطأ أثناء تحميل المسارات.
       </p>
     `;
-
     return;
   }
 
@@ -661,41 +658,40 @@ async function loadSubjectsForSelection(
     </p>
   `;
 
-  let query = supabaseClient
-    .from("subject_stage_tracks")
-    .select(`
-      id,
-      stage_id,
-      track_id,
-      subjects (
+  const cacheKey = `home:subjects:${stageId}:${trackId || "none"}`;
+  const data = await AppCache.remember(cacheKey, 10 * 60 * 1000, async () => {
+    let query = supabaseClient
+      .from("subject_stage_tracks")
+      .select(`
         id,
-        name,
-        sort_order,
-        is_active
-      )
-    `)
-    .eq("stage_id", stageId);
+        stage_id,
+        track_id,
+        subjects (
+          id,
+          name,
+          sort_order,
+          is_active
+        )
+      `)
+      .eq("stage_id", stageId);
 
-  if (trackId) {
-    query = query.eq("track_id", trackId);
-  } else {
-    query = query.is("track_id", null);
-  }
+    query = trackId ? query.eq("track_id", trackId) : query.is("track_id", null);
+    const { data, error } = await query;
 
-  const { data, error } = await query;
+    if (error) {
+      console.log("Subjects by stage/track error:", error);
+      return null;
+    }
 
-  if (error) {
-    console.log(
-      "Subjects by stage/track error:",
-      error
-    );
+    return data || [];
+  });
 
+  if (!data) {
     teachersContainer.innerHTML = `
       <p class="empty-text">
         حدث خطأ أثناء تحميل المواد.
       </p>
     `;
-
     return;
   }
 
@@ -811,33 +807,36 @@ async function loadTeachersBySubject(
     </p>
   `;
 
-  const { data, error } = await supabaseClient
-    .from("teacher_subjects")
-    .select(`
-      id,
-      teacher_id,
-      subject_id,
-      subject_name,
-      teachers (
+  const data = await AppCache.remember(`home:teachers-by-subject:${subjectId}`, 5 * 60 * 1000, async () => {
+    const { data, error } = await supabaseClient
+      .from("teacher_subjects")
+      .select(`
         id,
-        name,
-        image_url
-      )
-    `)
-    .eq("subject_id", subjectId);
+        teacher_id,
+        subject_id,
+        subject_name,
+        teachers (
+          id,
+          name,
+          image_url
+        )
+      `)
+      .eq("subject_id", subjectId);
 
-  if (error) {
-    console.log(
-      "Teachers by subject error:",
-      error
-    );
+    if (error) {
+      console.log("Teachers by subject error:", error);
+      return null;
+    }
 
+    return data || [];
+  });
+
+  if (!data) {
     teachersContainer.innerHTML = `
       <p class="empty-text">
         حدث خطأ أثناء تحميل المدرسين.
       </p>
     `;
-
     return;
   }
 
@@ -893,6 +892,8 @@ async function loadTeachersBySubject(
         alt="${escapeHtml(
           teacher.name || "مدرس"
         )}"
+        loading="lazy"
+        decoding="async"
       >
 
       <h3>
@@ -927,39 +928,40 @@ async function loadFeaturedCourses() {
     </p>
   `;
 
-  const { data, error } = await supabaseClient
-    .from("courses")
-    .select(`
-      id,
-      title,
-      description,
-      subject_id,
-      subject_name,
-      thumbnail_url,
-      price,
-      featured_order,
-      subjects (
-        name
-      ),
-      teachers (
-        name
-      )
-    `)
-    .eq("is_featured", true)
-    .eq("is_published", true)
-    .order("featured_order", {
-      ascending: true,
-    });
+  const data = await AppCache.remember("home:featured-courses", 5 * 60 * 1000, async () => {
+    const { data, error } = await supabaseClient
+      .from("courses")
+      .select(`
+        id,
+        title,
+        description,
+        subject_id,
+        subject_name,
+        thumbnail_url,
+        price,
+        featured_order,
+        subjects (name),
+        teachers (name)
+      `)
+      .eq("is_featured", true)
+      .eq("is_published", true)
+      .order("featured_order", { ascending: true })
+      .limit(12);
 
-  if (error) {
-    console.log("Courses error:", error);
+    if (error) {
+      console.log("Courses error:", error);
+      return null;
+    }
 
+    return data || [];
+  });
+
+  if (!data) {
     featuredCoursesContainer.innerHTML = `
       <p class="empty-text">
         حدث خطأ أثناء تحميل الكورسات.
       </p>
     `;
-
     return;
   }
 

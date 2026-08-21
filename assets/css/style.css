@@ -6366,3 +6366,27 @@ img {
     transition: none !important;
   }
 }
+
+/* Reusable server-side list pagination */
+.data-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+.data-pager button {
+  min-width: 94px;
+}
+
+.data-pager button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.data-pager-status {
+  font-weight: 800;
+  text-align: center;
+}

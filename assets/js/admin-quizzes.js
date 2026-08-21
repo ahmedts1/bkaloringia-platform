@@ -28,6 +28,9 @@ let currentProfile = null;
 let coursesData = [];
 let lessonsData = [];
 let quizzesData = [];
+const QUIZZES_PAGE_SIZE = 40;
+let quizzesPage = 0;
+let quizzesTotal = 0;
 
 document.addEventListener("DOMContentLoaded", async () => {
   await initPage();
@@ -56,54 +59,46 @@ courseSelect.addEventListener("change", async () => {
 async function initPage() {
   showLoading();
 
-  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
-
-  if (userError || !userData?.user) {
+  const context = await window.AppAuth.getContext();
+  if (!context?.user) {
     window.location.href = "login.html";
     return;
   }
 
-  currentUser = userData.user;
+  currentUser = context.user;
+  currentProfile = context.profile;
 
-  await loadAdminProfile(currentUser.id);
-
-  if (!currentProfile || currentProfile.role !== "admin") return;
+  if (!loadAdminProfile()) return;
 
   await loadCourses();
-  await loadQuizzes();
-
+  await loadQuizzes(0);
   hideLoading();
 }
 
-async function loadAdminProfile(userId) {
-  const { data, error } = await supabaseClient
-    .from("profiles")
-    .select("id, full_name, email, role")
-    .eq("id", userId)
-    .single();
+function loadAdminProfile() {
+  const data = currentProfile;
 
-  if (error || !data) {
-    console.log("Admin profile error:", error);
+  if (!data) {
     showError("لم نتمكن من قراءة بيانات الحساب.");
-    return;
+    return false;
   }
 
   if (data.role !== "admin") {
     if (data.role === "teacher") {
       window.location.href = "teacher-dashboard.html";
-      return;
+      return false;
     }
 
     if (data.role === "student") {
       window.location.href = "student-profile.html";
-      return;
+      return false;
     }
 
     showError("هذا الحساب لا يملك صلاحية دخول إدارة الاختبارات.");
-    return;
+    return false;
   }
 
-  currentProfile = data;
+  return true;
 }
 
 async function loadCourses() {
@@ -187,13 +182,18 @@ async function loadLessonsByCourse(courseId, selectedLessonId = null) {
   }
 }
 
-async function loadQuizzes() {
+async function loadQuizzes(page = quizzesPage) {
   quizzesList.innerHTML = `<p class="loading-text">جاري تحميل الاختبارات...</p>`;
 
-  const { data, error } = await supabaseClient
+  quizzesPage = Math.max(0, Number(page) || 0);
+  const from = quizzesPage * QUIZZES_PAGE_SIZE;
+  const to = from + QUIZZES_PAGE_SIZE - 1;
+
+  const { data, error, count } = await supabaseClient
     .from("quizzes")
-    .select("id, course_id, lesson_id, title, description, duration_minutes, total_degree, is_active, created_at")
-    .order("created_at", { ascending: false });
+    .select("id, course_id, lesson_id, title, description, duration_minutes, total_degree, is_active, created_at", { count: "exact" })
+    .order("created_at", { ascending: false })
+    .range(from, to);
 
   if (error) {
     console.log("Quizzes error:", error);
@@ -202,9 +202,20 @@ async function loadQuizzes() {
   }
 
   quizzesData = data || [];
-  quizzesCount.textContent = quizzesData.length;
+  quizzesTotal = Number(count || 0);
+  quizzesCount.textContent = quizzesTotal;
+
+  if (quizzesData.length === 0 && quizzesPage > 0) {
+    return loadQuizzes(quizzesPage - 1);
+  }
 
   renderQuizzes();
+  window.AppUi?.renderPager(quizzesList, {
+    page: quizzesPage,
+    pageSize: QUIZZES_PAGE_SIZE,
+    total: quizzesTotal,
+    onPageChange: (nextPage) => void loadQuizzes(nextPage)
+  });
 }
 
 function renderQuizzes() {
@@ -325,7 +336,7 @@ async function saveQuiz() {
   showFormMessage(quizFormMessage, quizId ? "تم تحديث الاختبار بنجاح." : "تم إضافة الاختبار بنجاح.", "success");
 
   resetQuizForm();
-  await loadQuizzes();
+  await loadQuizzes(quizzesPage);
 
   setButtonLoading(saveQuizBtn, false, "حفظ الاختبار");
 }
@@ -370,7 +381,7 @@ window.toggleQuizStatus = async function (quizId) {
     return;
   }
 
-  await loadQuizzes();
+  await loadQuizzes(quizzesPage);
 };
 
 window.deleteQuiz = async function (quizId) {
@@ -388,7 +399,7 @@ window.deleteQuiz = async function (quizId) {
     return;
   }
 
-  await loadQuizzes();
+  await loadQuizzes(quizzesPage);
 };
 
 function resetQuizForm() {

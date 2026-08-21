@@ -100,68 +100,46 @@ if (filterTeacherSelect) {
 async function initPage() {
   showLoading();
 
-  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
-
-  if (userError) {
-    console.log("Get user error:", userError);
-    showError("حدث خطأ أثناء التحقق من تسجيل الدخول.");
-    return;
-  }
-
-  if (!userData || !userData.user) {
+  const context = await window.AppAuth.getContext();
+  if (!context?.user) {
     window.location.href = "login.html";
     return;
   }
 
-  currentUser = userData.user;
+  currentUser = context.user;
+  currentProfile = context.profile;
 
-  await loadAdminProfile(currentUser.id);
+  if (!loadAdminProfile()) return;
 
-  if (!currentProfile || currentProfile.role !== "admin") return;
-
-  await loadTeachers();
-  await loadStages();
-  await loadTracks();
-  await loadPlatformSubjects();
-  await loadTeacherSubjects();
-
+  await Promise.all([loadTeachers(), loadStages(), loadTracks()]);
+  await Promise.all([loadPlatformSubjects(), loadTeacherSubjects()]);
   hideLoading();
 }
 
-async function loadAdminProfile(userId) {
-  const { data, error } = await supabaseClient
-    .from("profiles")
-    .select("id, full_name, email, role")
-    .eq("id", userId)
-    .single();
-
-  if (error) {
-    console.log("Admin profile error:", error);
-    showError("لم نتمكن من قراءة بيانات الحساب من جدول profiles.");
-    return;
-  }
+function loadAdminProfile() {
+  const data = currentProfile;
 
   if (!data) {
-    showError("هذا الحساب غير موجود داخل جدول profiles.");
-    return;
+    showError("لم نتمكن من قراءة بيانات الحساب من جدول profiles.");
+    return false;
   }
 
   if (data.role !== "admin") {
     if (data.role === "student") {
       window.location.href = "student-profile.html";
-      return;
+      return false;
     }
 
     if (data.role === "teacher") {
       window.location.href = "teacher-dashboard.html";
-      return;
+      return false;
     }
 
     showError("هذا الحساب لا يملك صلاحية دخول صفحة إدارة المواد.");
-    return;
+    return false;
   }
 
-  currentProfile = data;
+  return true;
 }
 
 async function loadTeachers() {
@@ -854,13 +832,19 @@ async function uploadSubjectImage(file, subjectId) {
     };
   }
 
-  const extension = getFileExtension(file.name);
+  const optimizedFile = await window.AppMedia.optimizeImageFile(file, {
+    maxWidth: 1200,
+    maxHeight: 900,
+    quality: 0.84
+  });
+  const extension = getFileExtension(optimizedFile.name) || "webp";
   const filePath = `subjects/${subjectId}-${Date.now()}.${extension}`;
 
   const { error } = await supabaseClient.storage
     .from("subject-images")
-    .upload(filePath, file, {
-      cacheControl: "3600",
+    .upload(filePath, optimizedFile, {
+      cacheControl: "31536000",
+      contentType: optimizedFile.type || file.type,
       upsert: true
     });
 

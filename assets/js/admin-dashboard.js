@@ -25,7 +25,9 @@ const studentsList = document.getElementById("studentsList");
 
 const activateCourseForm = document.getElementById("activateCourseForm");
 const studentSelect = document.getElementById("studentSelect");
+const studentActivationSearch = document.getElementById("studentActivationSearch");
 const courseSelect = document.getElementById("courseSelect");
+const courseActivationSearch = document.getElementById("courseActivationSearch");
 const paymentAmount = document.getElementById("paymentAmount");
 const paymentNotes = document.getElementById("paymentNotes");
 const activateFormMessage = document.getElementById("activateFormMessage");
@@ -49,6 +51,8 @@ let studentsData = [];
 let teachersData = [];
 let coursesData = [];
 let settingsRowId = null;
+let studentSearchTimer = null;
+let courseSearchTimer = null;
 
 document.addEventListener("DOMContentLoaded", async () => {
   await initAdminDashboard();
@@ -76,65 +80,63 @@ settingsForm.addEventListener("submit", async (event) => {
   await savePlatformSettings();
 });
 
+if (studentActivationSearch) {
+  studentActivationSearch.addEventListener("input", () => {
+    clearTimeout(studentSearchTimer);
+    studentSearchTimer = setTimeout(() => {
+      void searchStudentsForActivation(studentActivationSearch.value);
+    }, 300);
+  });
+}
+
+if (courseActivationSearch) {
+  courseActivationSearch.addEventListener("input", () => {
+    clearTimeout(courseSearchTimer);
+    courseSearchTimer = setTimeout(() => {
+      void searchCoursesForActivation(courseActivationSearch.value);
+    }, 300);
+  });
+}
+
 async function initAdminDashboard() {
   showLoading();
 
-  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
-
-  if (userError) {
-    console.log("Get user error:", userError);
-    showError("حدث خطأ أثناء التحقق من تسجيل الدخول.");
-    return;
-  }
-
-  if (!userData || !userData.user) {
+  const context = await window.AppAuth.getContext();
+  if (!context?.user) {
     window.location.href = "login.html";
     return;
   }
 
-  currentUser = userData.user;
+  currentUser = context.user;
+  currentProfile = context.profile;
+  if (!loadAdminProfile()) return;
 
-  await loadAdminProfile(currentUser.id);
   await loadAllData();
-
   hideLoading();
 }
 
-async function loadAdminProfile(userId) {
-  const { data, error } = await supabaseClient
-    .from("profiles")
-    .select("id, full_name, email, role")
-    .eq("id", userId)
-    .single();
-
-  if (error) {
-    console.log("Admin profile error:", error);
-    showError("لم نتمكن من قراءة بيانات الأدمن من جدول profiles.");
-    return;
-  }
-
+function loadAdminProfile() {
+  const data = currentProfile;
   if (!data) {
-    showError("هذا الحساب غير موجود داخل جدول profiles.");
-    return;
+    showError("لم نتمكن من قراءة بيانات الأدمن من جدول profiles.");
+    return false;
   }
 
   if (data.role !== "admin") {
     if (data.role === "student") {
       window.location.href = "student-profile.html";
-      return;
+      return false;
     }
-
     if (data.role === "teacher") {
       window.location.href = "teacher-dashboard.html";
-      return;
+      return false;
     }
-
     showError("هذا الحساب لا يملك صلاحية دخول لوحة تحكم الأدمن.");
-    return;
+    return false;
   }
 
-  currentProfile = data;
   adminName.textContent = data.full_name || "أدمن";
+  return true;
 }
 
 async function loadAllData() {
@@ -151,34 +153,42 @@ async function loadStudents() {
   studentsList.innerHTML = `<p class="loading-text">جاري تحميل الطلاب...</p>`;
   studentSelect.innerHTML = `<option value="">جاري تحميل الطلاب...</option>`;
 
-  const { data, error } = await supabaseClient
-    .from("profiles")
-    .select(`
-      id,
-      full_name,
-      email,
-      phone,
-      governorate,
-      role,
-      stage_id,
-      track_id,
-      created_at
-    `)
-    .eq("role", "student")
-    .order("created_at", { ascending: false });
+  const [listResult, countResult] = await Promise.all([
+    supabaseClient
+      .from("profiles")
+      .select(`
+        id,
+        full_name,
+        email,
+        phone,
+        governorate,
+        role,
+        stage_id,
+        track_id,
+        created_at,
+        stages (name),
+        tracks (name)
+      `)
+      .eq("role", "student")
+      .order("created_at", { ascending: false })
+      .limit(12),
+    supabaseClient
+      .from("profiles")
+      .select("id", { count: "exact", head: true })
+      .eq("role", "student")
+  ]);
 
-  if (error) {
-    console.log("Students error:", error);
+  if (listResult.error || countResult.error) {
+    console.log("Students error:", listResult.error || countResult.error);
     studentsList.innerHTML = `<p class="empty-text">حدث خطأ أثناء تحميل الطلاب.</p>`;
     studentSelect.innerHTML = `<option value="">حدث خطأ أثناء تحميل الطلاب</option>`;
     return;
   }
 
-  studentsData = data || [];
-  studentsCount.textContent = studentsData.length;
-
+  studentsData = listResult.data || [];
+  studentsCount.textContent = Number(countResult.count || 0);
   renderStudents();
-  fillStudentSelect();
+  await searchStudentsForActivation("");
 }
 
 function renderStudents() {
@@ -198,37 +208,51 @@ function renderStudents() {
   studentsData.forEach((student) => {
     const item = document.createElement("div");
     item.className = "admin-list-item";
-
     item.innerHTML = `
       <div class="admin-item-main">
-        <div class="admin-avatar">
-          <i class="fa-solid fa-user-graduate"></i>
-        </div>
-
+        <div class="admin-avatar"><i class="fa-solid fa-user-graduate"></i></div>
         <div>
           <h3>${escapeHtml(student.full_name || "طالب بدون اسم")}</h3>
           <p>${escapeHtml(student.email || "-")}</p>
         </div>
       </div>
-
       <div class="admin-item-meta">
         <span>${escapeHtml(student.phone || "-")}</span>
         <span>${escapeHtml(student.stages?.name || "مرحلة غير محددة")}</span>
         <span>${escapeHtml(student.tracks?.name || "لا يوجد مسار")}</span>
       </div>
     `;
-
     studentsList.appendChild(item);
   });
 }
 
-function fillStudentSelect() {
-  studentSelect.innerHTML = `<option value="">اختر الطالب</option>`;
+async function searchStudentsForActivation(rawTerm) {
+  const term = sanitizeSearchTerm(rawTerm);
+  studentSelect.innerHTML = `<option value="">جاري البحث...</option>`;
 
-  studentsData.forEach((student) => {
+  let query = supabaseClient
+    .from("profiles")
+    .select("id, full_name, email, phone")
+    .eq("role", "student")
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (term) {
+    query = query.or(`full_name.ilike.%${term}%,phone.ilike.%${term}%,email.ilike.%${term}%`);
+  }
+
+  const { data, error } = await query;
+  if (error) {
+    console.log("Student activation search error:", error);
+    studentSelect.innerHTML = `<option value="">تعذر البحث عن الطلاب</option>`;
+    return;
+  }
+
+  studentSelect.innerHTML = `<option value="">اختر الطالب</option>`;
+  (data || []).forEach((student) => {
     const option = document.createElement("option");
     option.value = student.id;
-    option.textContent = `${student.full_name || "طالب"} - ${student.email || ""}`;
+    option.textContent = `${student.full_name || "طالب"} - ${student.phone || student.email || ""}`;
     studentSelect.appendChild(option);
   });
 }
@@ -236,29 +260,32 @@ function fillStudentSelect() {
 async function loadTeachers() {
   teachersList.innerHTML = `<p class="loading-text">جاري تحميل المدرسين...</p>`;
 
-  const { data, error } = await supabaseClient
-    .from("teachers")
-    .select(`
-      id,
-      name,
-      image_url,
-      whatsapp_number,
-      user_id,
-      teacher_subjects (
-        subject_name
-      )
-    `)
-    .order("created_at", { ascending: false });
+  const [listResult, countResult] = await Promise.all([
+    supabaseClient
+      .from("teachers")
+      .select(`
+        id,
+        name,
+        image_url,
+        whatsapp_number,
+        user_id,
+        teacher_subjects (subject_name)
+      `)
+      .order("created_at", { ascending: false })
+      .limit(20),
+    supabaseClient
+      .from("teachers")
+      .select("id", { count: "exact", head: true })
+  ]);
 
-  if (error) {
-    console.log("Teachers error:", error);
+  if (listResult.error || countResult.error) {
+    console.log("Teachers error:", listResult.error || countResult.error);
     teachersList.innerHTML = `<p class="empty-text">حدث خطأ أثناء تحميل المدرسين.</p>`;
     return;
   }
 
-  teachersData = data || [];
-  teachersCount.textContent = teachersData.length;
-
+  teachersData = listResult.data || [];
+  teachersCount.textContent = Number(countResult.count || 0);
   renderTeachers();
 }
 
@@ -291,6 +318,8 @@ function renderTeachers() {
           class="admin-teacher-img"
           src="${teacher.image_url || "https://placehold.co/300x300/e2f3ff/1769aa?text=Teacher"}"
           alt="${escapeHtml(teacher.name || "مدرس")}"
+          loading="lazy"
+          decoding="async"
         />
 
         <div>
@@ -350,41 +379,40 @@ async function loadCourses() {
   coursesList.innerHTML = `<p class="loading-text">جاري تحميل الكورسات...</p>`;
   courseSelect.innerHTML = `<option value="">جاري تحميل الكورسات...</option>`;
 
-  const { data, error } = await supabaseClient
-    .from("courses")
-    .select(`
-      id,
-      title,
-      description,
-      subject_name,
-      price,
-      thumbnail_url,
-      is_featured,
-      featured_order,
-      teachers (
-        name
-      ),
-      stages (
-        name
-      ),
-      tracks (
-        name
-      )
-    `)
-    .order("created_at", { ascending: false });
+  const [listResult, countResult] = await Promise.all([
+    supabaseClient
+      .from("courses")
+      .select(`
+        id,
+        title,
+        description,
+        subject_name,
+        price,
+        thumbnail_url,
+        is_featured,
+        featured_order,
+        teachers (name),
+        stages (name),
+        tracks (name)
+      `)
+      .order("created_at", { ascending: false })
+      .limit(12),
+    supabaseClient
+      .from("courses")
+      .select("id", { count: "exact", head: true })
+  ]);
 
-  if (error) {
-    console.log("Courses error:", error);
+  if (listResult.error || countResult.error) {
+    console.log("Courses error:", listResult.error || countResult.error);
     coursesList.innerHTML = `<p class="empty-text">حدث خطأ أثناء تحميل الكورسات.</p>`;
     courseSelect.innerHTML = `<option value="">حدث خطأ أثناء تحميل الكورسات</option>`;
     return;
   }
 
-  coursesData = data || [];
-  coursesCount.textContent = coursesData.length;
-
+  coursesData = listResult.data || [];
+  coursesCount.textContent = Number(countResult.count || 0);
   renderCourses();
-  fillCourseSelect();
+  await searchCoursesForActivation("");
 }
 
 function renderCourses() {
@@ -400,62 +428,65 @@ function renderCourses() {
   }
 
   coursesList.innerHTML = "";
-
   coursesData.forEach((course) => {
     const item = document.createElement("div");
     item.className = "admin-course-item";
-
     item.innerHTML = `
       <img
         src="${course.thumbnail_url || "https://placehold.co/1280x720/e2f3ff/1769aa?text=Course"}"
         alt="${escapeHtml(course.title || "كورس")}"
+        loading="lazy"
+        decoding="async"
       />
-
       <div class="admin-course-content">
         <div class="admin-course-tags">
           <span>${escapeHtml(course.subject_name || "مادة")}</span>
           <span>${escapeHtml(course.stages?.name || "مرحلة غير محددة")}</span>
           ${course.tracks?.name ? `<span>${escapeHtml(course.tracks.name)}</span>` : ""}
         </div>
-
         <h3>${escapeHtml(course.title || "كورس بدون عنوان")}</h3>
-
-        <p>
-          المدرس:
-          ${escapeHtml(course.teachers?.name || "غير محدد")}
-        </p>
-
+        <p>المدرس: ${escapeHtml(course.teachers?.name || "غير محدد")}</p>
         <div class="admin-course-bottom">
           <strong>${Number(course.price || 0).toFixed(0)} جنيه</strong>
-
           <div class="admin-course-actions">
-            <a href="course-details.html?id=${course.id}" class="secondary-btn mini-btn">
-              عرض
-            </a>
-
-            <button
-              type="button"
-              class="primary-btn mini-btn"
-              onclick="toggleFeaturedCourse('${course.id}', ${course.is_featured ? "false" : "true"})"
-            >
+            <a href="course-details.html?id=${course.id}" class="secondary-btn mini-btn">عرض</a>
+            <button type="button" class="primary-btn mini-btn" onclick="toggleFeaturedCourse('${course.id}', ${course.is_featured ? "false" : "true"})">
               ${course.is_featured ? "إلغاء التمييز" : "تمييز"}
             </button>
           </div>
         </div>
       </div>
     `;
-
     coursesList.appendChild(item);
   });
 }
 
-function fillCourseSelect() {
-  courseSelect.innerHTML = `<option value="">اختر الكورس</option>`;
+async function searchCoursesForActivation(rawTerm) {
+  const term = sanitizeSearchTerm(rawTerm);
+  courseSelect.innerHTML = `<option value="">جاري البحث...</option>`;
 
-  coursesData.forEach((course) => {
+  let query = supabaseClient
+    .from("courses")
+    .select("id, title, subject_name, price, teachers(name)")
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (term) {
+    query = query.or(`title.ilike.%${term}%,subject_name.ilike.%${term}%`);
+  }
+
+  const { data, error } = await query;
+  if (error) {
+    console.log("Course activation search error:", error);
+    courseSelect.innerHTML = `<option value="">تعذر البحث عن الكورسات</option>`;
+    return;
+  }
+
+  courseSelect.innerHTML = `<option value="">اختر الكورس</option>`;
+  (data || []).forEach((course) => {
     const option = document.createElement("option");
     option.value = course.id;
-    option.textContent = `${course.title || "كورس"} - ${course.teachers?.name || "مدرس"}`;
+    option.textContent = `${course.title || "كورس"} - ${course.teachers?.name || course.subject_name || ""}`;
     option.dataset.price = course.price || 0;
     courseSelect.appendChild(option);
   });
@@ -560,8 +591,11 @@ async function activateCourseForStudent() {
 
   showFormMessage(activateFormMessage, "تم تفعيل الكورس وتسجيل الدفع بنجاح.", "success");
   activateCourseForm.reset();
-
-  await loadEnrollmentsCount();
+  await Promise.all([
+    searchStudentsForActivation(""),
+    searchCoursesForActivation(""),
+    loadEnrollmentsCount()
+  ]);
 
   setButtonLoading(activateCourseBtn, false, "تفعيل الكورس");
 }
@@ -633,6 +667,14 @@ async function savePlatformSettings() {
 
   showFormMessage(settingsFormMessage, "تم حفظ إعدادات المنصة بنجاح.", "success");
   setButtonLoading(saveSettingsBtn, false, "حفظ الإعدادات");
+}
+
+function sanitizeSearchTerm(value) {
+  return String(value || "")
+    .replace(/[,%()]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 80);
 }
 
 function setButtonLoading(button, isLoading, text) {

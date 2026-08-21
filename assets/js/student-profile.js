@@ -43,71 +43,52 @@ if (logoutBtn) {
 async function initStudentProfile() {
   showLoading();
 
-  const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+  const { user, profile, error } = await AppAuth.getContext();
 
-  if (userError || !userData?.user) {
+  if (error) {
+    console.log("Student auth context error:", error);
+  }
+
+  if (!user) {
     window.location.href = "login.html";
     return;
   }
 
-  currentUser = userData.user;
+  currentUser = user;
+  currentProfile = profile || null;
 
   const profileLoaded = await loadStudentProfile();
+  if (!profileLoaded) return;
 
-  if (!profileLoaded) {
-    return;
-  }
-
-  await loadEnrolledCourses();
-  await loadLastOpenedCourses();
-  await loadStudentPayments();
+  await Promise.all([
+    loadEnrolledCourses(),
+    loadLastOpenedCourses(),
+    loadStudentPayments()
+  ]);
 
   hideLoading();
 }
 
 async function loadStudentProfile() {
-  if (!currentUser || !currentUser.id) {
-    showError("لم نتمكن من تحميل بيانات الطالب. تأكد أنك مسجل الدخول.");
-    return false;
-  }
-
-  const { data, error } = await supabaseClient
-    .from("profiles")
-    .select(`
-      id,
-      full_name,
-      phone,
-      governorate,
-      parent_name,
-      parent_phone,
-      email,
-      role,
-      stage_id,
-      track_id
-    `)
-    .eq("id", currentUser.id)
-    .single();
-
-  if (error || !data) {
-    console.log("Profile load error:", error);
+  if (!currentUser || !currentProfile) {
     showError("لم نتمكن من تحميل بيانات الطالب. تأكد أن بياناته موجودة في جدول profiles.");
     return false;
   }
 
-  if (data.role !== "student") {
-    redirectNonStudent(data.role);
+  if (currentProfile.role !== "student") {
+    redirectNonStudent(currentProfile.role);
     return false;
   }
 
-  currentProfile = data;
-  await renderStudentProfile(data);
-
+  await renderStudentProfile(currentProfile);
   return true;
 }
 
 async function renderStudentProfile(profile) {
-  const stageName = await getStageName(profile.stage_id);
-  const trackName = await getTrackName(profile.track_id);
+  const [stageName, trackName] = await Promise.all([
+    getStageName(profile.stage_id),
+    getTrackName(profile.track_id)
+  ]);
 
   const fullName = profile.full_name || "طالب";
   const email = profile.email || currentUser?.email || "-";
@@ -174,7 +155,8 @@ async function loadEnrolledCourses() {
       )
     `)
     .eq("student_id", currentUser.id)
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .limit(100);
 
   if (error) {
     console.log("Enrollments error:", error);
@@ -227,6 +209,8 @@ async function loadEnrolledCourses() {
       <img
         src="${course.thumbnail_url || "https://placehold.co/1280x720/e2f3ff/1769aa?text=Course"}"
         alt="${escapeHtml(course.title || "كورس")}"
+        loading="lazy"
+        decoding="async"
       />
 
       <div class="student-course-content">
@@ -345,6 +329,8 @@ async function loadLastOpenedCourses() {
       <img
         src="${course.thumbnail_url || "https://placehold.co/1280x720/e2f3ff/1769aa?text=Course"}"
         alt="${escapeHtml(course.title || "كورس")}"
+        loading="lazy"
+        decoding="async"
       >
 
       <div class="student-course-content">
@@ -419,7 +405,8 @@ async function loadStudentPayments() {
       )
     `)
     .eq("student_id", currentUser.id)
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .limit(50);
 
   if (error) {
     console.log("Payments error:", error);
@@ -467,35 +454,39 @@ async function loadStudentPayments() {
 async function getStageName(stageId) {
   if (!stageId) return "-";
 
-  const { data, error } = await supabaseClient
-    .from("stages")
-    .select("name")
-    .eq("id", stageId)
-    .maybeSingle();
+  return AppCache.remember(`stage-name:${stageId}`, 30 * 60 * 1000, async () => {
+    const { data, error } = await supabaseClient
+      .from("stages")
+      .select("name")
+      .eq("id", stageId)
+      .maybeSingle();
 
-  if (error) {
-    console.log("Stage name error:", error);
-    return "-";
-  }
+    if (error) {
+      console.log("Stage name error:", error);
+      return "-";
+    }
 
-  return data?.name || "-";
+    return data?.name || "-";
+  });
 }
 
 async function getTrackName(trackId) {
   if (!trackId) return "-";
 
-  const { data, error } = await supabaseClient
-    .from("tracks")
-    .select("name")
-    .eq("id", trackId)
-    .maybeSingle();
+  return AppCache.remember(`track-name:${trackId}`, 30 * 60 * 1000, async () => {
+    const { data, error } = await supabaseClient
+      .from("tracks")
+      .select("name")
+      .eq("id", trackId)
+      .maybeSingle();
 
-  if (error) {
-    console.log("Track name error:", error);
-    return "-";
-  }
+    if (error) {
+      console.log("Track name error:", error);
+      return "-";
+    }
 
-  return data?.name || "-";
+    return data?.name || "-";
+  });
 }
 
 function setText(id, value) {

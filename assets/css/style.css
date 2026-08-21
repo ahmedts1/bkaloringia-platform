@@ -6390,3 +6390,30 @@ img {
   font-weight: 800;
   text-align: center;
 }
+
+/* ==================================================
+   Register Page - Form Only Layout
+   Keeps the registration card centered after removing
+   the dark-blue introductory panel.
+================================================== */
+body .auth-container.form-only-container {
+  display: flex !important;
+  grid-template-columns: none !important;
+  justify-content: center !important;
+  align-items: stretch !important;
+  width: min(92%, 820px) !important;
+  max-width: 820px !important;
+  margin-inline: auto !important;
+}
+
+body .auth-container.form-only-container > .auth-form-card {
+  width: 100% !important;
+  max-width: 820px !important;
+  margin-inline: auto !important;
+}
+
+@media (max-width: 650px) {
+  body .auth-container.form-only-container {
+    width: min(94%, 820px) !important;
+  }
+}
